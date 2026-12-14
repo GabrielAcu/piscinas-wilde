@@ -1,0 +1,37 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/home", "destination": "/", "permanent": true },
+    { "source": "/inicio", "destination": "/", "permanent": true },
+    { "source": "/piscinas", "destination": "/piscinas-hormigon", "permanent": true },
+    { "source": "/piletas", "destination": "/piscinas-hormigon", "permanent": true },
+    { "source": "/hormigon", "destination": "/piscinas-hormigon", "permanent": true },
+    { "source": "/piletas-de-hormigon", "destination": "/piscinas-hormigon", "permanent": true },
+    { "source": "/fibra", "destination": "/piscinas-fibra", "permanent": true },
+    { "source": "/piletas-de-fibra", "destination": "/piscinas-fibra", "permanent": true },
+    { "source": "/servicios.html", "destination": "/servicios", "permanent": true },
+    { "source": "/remodelacion", "destination": "/servicios", "permanent": true },
+    { "source": "/reparaciones", "destination": "/servicios", "permanent": true },
+    { "source": "/mantenimiento", "destination": "/servicios", "permanent": true },
+    { "source": "/galeria", "destination": "/obras", "permanent": true },
+    { "source": "/trabajos", "destination": "/obras", "permanent": true },
+    { "source": "/trabajos.html", "destination": "/obras", "permanent": true },
+    { "source": "/proyectos", "destination": "/obras", "permanent": true },
+    { "source": "/presupuesto", "destination": "/contacto", "permanent": true },
+    { "source": "/contacto.html", "destination": "/contacto", "permanent": true },
+    { "source": "/zona-sur", "destination": "/zonas", "permanent": true },
+    { "source": "/wilde", "destination": "/zonas/wilde", "permanent": true },
+    { "source": "/avellaneda", "destination": "/zonas/avellaneda", "permanent": true },
+    { "source": "/quilmes", "destination": "/zonas/quilmes", "permanent": true },
+    { "source": "/lanus", "destination": "/zonas/lanus", "permanent": true },
+    { "source": "/berazategui", "destination": "/zonas/berazategui", "permanent": true }
+  ],
+  "rewrites": [
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
