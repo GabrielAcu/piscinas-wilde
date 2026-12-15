@@ -181,6 +181,16 @@ export const SEO_ROUTES = [
     changefreq: 'monthly',
   },
   {
+    path: '/presupuesto',
+    title: 'Presupuesto Oficial | Piscinas Wilde',
+    description: 'Presupuesto personalizado de Piscinas Wilde.',
+    keywords: '',
+    h1: 'Presupuesto Oficial',
+    noindex: true,
+    priority: '0.1',
+    changefreq: 'yearly',
+  },
+  {
     path: '/admin',
     title: 'Panel de Obras | Piscinas Wilde',
     description: 'Administración interna de fotos y videos de Piscinas Wilde.',
