@@ -6,7 +6,7 @@ import { ZONA_SUR_CITIES } from '../data/seoRoutes';
 
 export function Footer() {
   return (
-    <footer className="bg-brand-deep text-sky-100">
+    <footer className="bg-brand-deep pb-20 text-sky-100 lg:pb-0">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-4">
           <div>

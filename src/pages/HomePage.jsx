@@ -1,12 +1,13 @@
 import { Layout } from '../components/Layout';
 import { SeoHead } from '../components/SeoHead';
 import { HeroSection } from '../components/HeroSection';
+import { StoriesShowcase } from '../components/StoriesShowcase';
+import { PoolBuilderSection } from '../components/PoolBuilderSection';
+import { BeforeAfterSlider } from '../components/BeforeAfterSlider';
+import { GallerySection } from '../components/GallerySection';
 import { PoolTypesSection } from '../components/PoolTypesSection';
 import { ServicesSection } from '../components/ServicesSection';
-import { ProcessSection } from '../components/ProcessSection';
-import { GallerySection } from '../components/GallerySection';
 import { LocalCoverageSection } from '../components/LocalCoverageSection';
-import { FaqSection } from '../components/FaqSection';
 import { ContactSection } from '../components/ContactSection';
 import { SEO_ROUTES } from '../data/seoRoutes';
 import { FAQS } from '../data/siteContent';
@@ -24,12 +25,13 @@ export function HomePage() {
         faqs={FAQS}
       />
       <HeroSection />
+      <StoriesShowcase />
+      <PoolBuilderSection />
+      <BeforeAfterSlider />
+      <GallerySection />
       <PoolTypesSection />
       <ServicesSection />
-      <ProcessSection />
-      <GallerySection />
       <LocalCoverageSection />
-      <FaqSection />
       <ContactSection />
     </Layout>
   );

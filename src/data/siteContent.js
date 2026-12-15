@@ -152,14 +152,14 @@ export const PROCESS_STEPS = [
 export const DEFAULT_GALLERY = [
   {
     id: 'demo-1',
-    title: 'Piscina de hormigón con cascada y borde atérmico',
+    title: 'Hormigón con cascada y borde atérmico',
     category: 'Hormigón',
     mediaType: 'image',
     url: '/images/hero-pool.jpg',
     fallbackUrl: '/images/hormigon-pool.jpg',
     location: 'Wilde, Buenos Aires',
     description:
-      'Obra completa a medida con revestimiento de primera calidad, cascada integrada y solárium atérmico.',
+      'Obra completa a medida con revestimiento, cascada integrada y solárium atérmico.',
   },
   {
     id: 'demo-2',
@@ -170,29 +170,73 @@ export const DEFAULT_GALLERY = [
     fallbackUrl: '/images/hero-pool.jpg',
     location: 'Quilmes, Zona Sur',
     description:
-      'Piscina de hormigón armado con playa húmeda familiar, revestimiento vítreo y sistema de filtrado automatizado.',
+      'Hormigón armado con playa húmeda familiar y sistema de filtrado automatizado.',
   },
   {
     id: 'demo-3',
-    title: 'Instalación completa de piscina de fibra',
+    title: 'Instalación completa de fibra 6×3 m',
     category: 'Fibra',
     mediaType: 'image',
     url: 'https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=1200&q=85',
     fallbackUrl: '/images/hero-pool.jpg',
     location: 'Avellaneda, Buenos Aires',
     description:
-      'Instalación rápida con borde atérmico perimetral, bomba, filtro y puesta a punto llave en mano.',
+      'Instalación rápida con borde atérmico perimetral, bomba, filtro y puesta a punto.',
   },
   {
     id: 'demo-4',
-    title: 'Remodelación integral + iluminación LED',
+    title: 'Remodelación integral + luces LED',
     category: 'Remodelación',
     mediaType: 'image',
     url: 'https://images.unsplash.com/photo-1572331165267-854da2b10ccc?auto=format&fit=crop&w=1200&q=85',
     fallbackUrl: '/images/hormigon-pool.jpg',
     location: 'Lanús, Zona Sur',
     description:
-      'Renovación total de piscina deteriorada: impermeabilización, pintura, cascada de acero e iluminación LED nocturna.',
+      'Impermeabilización, pintura, cascada de acero e iluminación LED nocturna.',
+  },
+  {
+    id: 'demo-5',
+    title: 'Solárium húmedo y escalera romana',
+    category: 'Hormigón',
+    mediaType: 'image',
+    url: 'https://images.unsplash.com/photo-1560749003-f4b1e17e2dff?auto=format&fit=crop&w=1200&q=85',
+    fallbackUrl: '/images/hero-pool.jpg',
+    location: 'Berazategui, Zona Sur',
+    description:
+      'Piscina familiar con sector bajo para reposeras, skimmers y vereda atérmica.',
+  },
+  {
+    id: 'demo-6',
+    title: 'Recuperación total y pintura azul',
+    category: 'Mantenimiento',
+    mediaType: 'image',
+    url: 'https://images.unsplash.com/photo-1562778612-e1e0cda9915c?auto=format&fit=crop&w=1200&q=80',
+    fallbackUrl: '/images/hormigon-pool.jpg',
+    location: 'Wilde Centro',
+    description:
+      'Reparación de fisuras, sellado hidráulico, pintura caucho clorado y cambio de carga filtrante.',
+  },
+  {
+    id: 'demo-7',
+    title: 'Pileta de fibra con vereda atérmica',
+    category: 'Fibra',
+    mediaType: 'image',
+    url: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=85',
+    fallbackUrl: '/images/hero-pool.jpg',
+    location: 'Bernal, Quilmes',
+    description:
+      'Colocación llave en mano en jardín familiar con equipo de filtrado automatizado.',
+  },
+  {
+    id: 'demo-8',
+    title: 'Iluminación nocturna RGB y cascada',
+    category: 'Remodelación',
+    mediaType: 'image',
+    url: 'https://images.unsplash.com/photo-1519817914152-22d216bb9170?auto=format&fit=crop&w=1200&q=85',
+    fallbackUrl: '/images/hormigon-pool.jpg',
+    location: 'Avellaneda, Zona Sur',
+    description:
+      'Instalación eléctrica con tablero reglamentario, reflectores LED y renovación de bordes.',
   },
 ];
 

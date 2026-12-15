@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
 import {
   ChevronLeft,
   ChevronRight,
@@ -45,7 +44,7 @@ export function GallerySection() {
           setItems(data.items.map(normalizeItem));
         }
       } catch {
-        // Si el backend no está conectado aún (modo estático), mostramos DEFAULT_GALLERY sin errores
+        // Fallback silencioso a DEFAULT_GALLERY si no hay DB conectada
       }
     }
     loadMedia();
@@ -80,23 +79,19 @@ export function GallerySection() {
   }, [activeIndex, filtered.length]);
 
   return (
-    <section id="obras" className="bg-brand-sand py-20 sm:py-24">
+    <section id="obras" className="bg-brand-sand py-14 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div className="max-w-2xl">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <div>
             <span className="inline-block rounded-full bg-sky-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-brand-ocean">
-              Galería de proyectos
+              Más fotos, menos vueltas
             </span>
-            <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-brand-navy sm:text-4xl">
+            <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-brand-navy sm:text-4xl">
               Obras Realizadas
             </h2>
-            <p className="mt-3 text-base text-slate-600 sm:text-lg">
-              Fotos y videos reales de construcciones en hormigón, instalaciones en fibra y
-              remodelaciones terminadas.
-            </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {FILTER_TABS.map((tab) => {
               const active = filter === tab;
               return (
@@ -107,10 +102,10 @@ export function GallerySection() {
                     setFilter(tab);
                     setActiveIndex(null);
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-all sm:text-sm ${
                     active
                       ? 'bg-brand-navy text-white shadow'
-                      : 'bg-white text-slate-600 border border-slate-200 hover:border-sky-300 hover:text-brand-ocean'
+                      : 'border border-slate-200 bg-white text-slate-600 hover:border-sky-300 hover:text-brand-ocean'
                   }`}
                 >
                   {tab === 'Videos' && <Film className="h-3.5 w-3.5" />}
@@ -122,114 +117,110 @@ export function GallerySection() {
         </div>
 
         {filtered.length === 0 ? (
-          <div className="mt-10 rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center">
-            <p className="font-display text-lg font-bold text-brand-navy">
+          <div className="mt-8 rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center">
+            <p className="font-display text-base font-bold text-brand-navy">
               Todavía no hay publicaciones cargadas en “{filter}”.
             </p>
-            <p className="mt-1 text-sm text-slate-600">
-              Podés ver todos nuestros videos diarios en Instagram o TikTok, o cambiar de filtro.
+            <p className="mt-1 text-xs text-slate-600">
+              Probá con otra categoría o mirá los videos diarios en Instagram y TikTok.
             </p>
           </div>
         ) : (
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {filtered.map((item, idx) => (
-              <motion.button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveIndex(idx)}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.35, delay: Math.min(idx * 0.05, 0.2) }}
-                className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200/90 bg-white text-left shadow-sm transition-all hover:-translate-y-1 hover:shadow-water"
-              >
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-brand-deep">
-                  {item.mediaType === 'video' ? (
-                    <>
-                      <video
+          <>
+            <p className="mt-4 text-xs font-semibold text-brand-ocean lg:hidden">
+              Deslizá horizontalmente para ver más fotos →
+            </p>
+
+            {/* En celular: carrusel horizontal con swipe táctil. En PC: grilla 4 columnas */}
+            <div className="mt-3 flex gap-4 overflow-x-auto pb-3 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mt-8 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:pb-0">
+              {filtered.map((item, idx) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveIndex(idx)}
+                  className="group relative w-[76vw] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-3xl bg-brand-deep text-left shadow-sm transition-all hover:-translate-y-1 hover:shadow-water lg:w-auto lg:max-w-none"
+                >
+                  <div className="relative aspect-[4/3] w-full overflow-hidden">
+                    {item.mediaType === 'video' ? (
+                      <>
+                        <video
+                          src={item.url}
+                          poster={item.thumbnailUrl || undefined}
+                          muted
+                          playsInline
+                          preload="metadata"
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 flex items-center justify-center bg-brand-deep/35">
+                          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/95 text-brand-navy shadow-lg">
+                            <Play className="ml-0.5 h-5 w-5 fill-current" />
+                          </span>
+                        </div>
+                      </>
+                    ) : (
+                      <img
                         src={item.url}
-                        poster={item.thumbnailUrl || undefined}
-                        muted
-                        playsInline
-                        preload="metadata"
+                        alt={item.title}
+                        onError={(e) => {
+                          e.currentTarget.src = item.fallbackUrl || FALLBACK_POOL_IMAGE;
+                        }}
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 flex items-center justify-center bg-brand-deep/35">
-                        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/95 text-brand-navy shadow-lg transition group-hover:scale-110">
-                          <Play className="ml-0.5 h-5 w-5 fill-current" />
-                        </span>
-                      </div>
-                    </>
-                  ) : (
-                    <img
-                      src={item.url}
-                      alt={item.title}
-                      onError={(e) => {
-                        e.currentTarget.src = item.fallbackUrl || FALLBACK_POOL_IMAGE;
-                      }}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  )}
-                  <span className="absolute left-3.5 top-3.5 rounded-full bg-brand-navy/85 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
-                    {item.category}
-                  </span>
-                </div>
+                    )}
 
-                <div className="flex flex-1 flex-col p-5">
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-brand-ocean">
-                    <MapPin className="h-3.5 w-3.5" />
-                    <span>{item.location}</span>
+                    <div className="absolute inset-0 bg-gradient-to-t from-brand-deep/90 via-brand-deep/20 to-transparent" />
+
+                    <span className="absolute left-3.5 top-3.5 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-brand-navy shadow">
+                      {item.category}
+                    </span>
+
+                    <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+                      <div className="flex items-center gap-1 text-[11px] font-semibold text-sky-200">
+                        <MapPin className="h-3 w-3" />
+                        <span>{item.location}</span>
+                      </div>
+                      <h3 className="mt-0.5 font-display text-sm font-extrabold leading-snug">
+                        {item.title}
+                      </h3>
+                    </div>
                   </div>
-                  <h3 className="mt-1.5 font-display text-base font-bold leading-snug text-brand-navy group-hover:text-brand-ocean">
-                    {item.title}
-                  </h3>
-                  {item.description && (
-                    <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600">
-                      {item.description}
-                    </p>
-                  )}
-                </div>
-              </motion.button>
-            ))}
-          </div>
+                </button>
+              ))}
+            </div>
+          </>
         )}
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-6 py-5 sm:flex-row">
-          <div>
-            <p className="font-display text-base font-bold text-brand-navy">
-              ¿Querés ver el día a día de nuestras obras en video?
-            </p>
-            <p className="text-sm text-slate-600">
-              Seguinos en nuestras redes sociales para ver avances, pruebas de agua y terminaciones.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2.5">
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 sm:flex-row">
+          <p className="text-center text-xs font-bold text-brand-navy sm:text-left sm:text-sm">
+            Seguinos para ver videos diarios de obras en proceso:
+          </p>
+          <div className="flex flex-wrap justify-center gap-2">
             <a
               href={BRAND.social.instagram}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-800 transition hover:border-pink-300 hover:bg-pink-50 hover:text-pink-700"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-slate-800 hover:border-pink-300 hover:bg-pink-50 hover:text-pink-700"
             >
               <span>Instagram</span>
-              <ExternalLink className="h-3.5 w-3.5" />
+              <ExternalLink className="h-3 w-3" />
             </a>
             <a
               href={BRAND.social.tiktok}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-800 transition hover:border-slate-400 hover:bg-slate-900 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-900 hover:text-white"
             >
               <span>TikTok</span>
-              <ExternalLink className="h-3.5 w-3.5" />
+              <ExternalLink className="h-3 w-3" />
             </a>
             <a
               href={BRAND.social.facebook}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-800 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-slate-800 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
             >
               <span>Facebook</span>
-              <ExternalLink className="h-3.5 w-3.5" />
+              <ExternalLink className="h-3 w-3" />
             </a>
           </div>
         </div>
@@ -311,7 +302,7 @@ export function GallerySection() {
                   {activeItem.title}
                 </h3>
                 {activeItem.description && (
-                  <p className="mt-1.5 text-sm text-slate-600">{activeItem.description}</p>
+                  <p className="mt-1 text-sm text-slate-600">{activeItem.description}</p>
                 )}
               </div>
 

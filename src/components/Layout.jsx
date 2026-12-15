@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { WhatsAppFloat } from './WhatsAppFloat';
+import { MobileBottomBar } from './MobileBottomBar';
 
 export function Layout({ children }) {
   const { pathname, hash } = useLocation();
@@ -24,6 +25,7 @@ export function Layout({ children }) {
       <main className="flex-1">{children}</main>
       <Footer />
       <WhatsAppFloat />
+      <MobileBottomBar />
     </div>
   );
 }
