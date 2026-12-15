@@ -1,6 +1,39 @@
+import { useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+
 export function BrandLogo({ size = 44, showText = true, light = false }) {
+  const navigate = useNavigate();
+  const clickStateRef = useRef({ count: 0, lastClick: 0 });
+
+  const handleSecretClick = (e) => {
+    const now = Date.now();
+    const state = clickStateRef.current;
+
+    if (now - state.lastClick > 1500) {
+      state.count = 1;
+    } else {
+      state.count += 1;
+    }
+    state.lastClick = now;
+
+    // Evita que un Link padre navegue durante la secuencia rápida de 5 toques
+    if (state.count >= 2) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+
+    if (state.count >= 5) {
+      state.count = 0;
+      state.lastClick = 0;
+      navigate('/admin');
+    }
+  };
+
   return (
-    <div className="inline-flex items-center gap-3 select-none">
+    <div
+      onClick={handleSecretClick}
+      className="inline-flex cursor-pointer items-center gap-3 select-none"
+    >
       <svg
         width={size}
         height={size}

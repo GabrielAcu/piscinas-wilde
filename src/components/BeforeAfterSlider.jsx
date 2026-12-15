@@ -4,23 +4,20 @@ import { getWhatsAppUrl } from '../config/brand';
 
 const CASES = [
   {
-    id: 'renovacion',
-    label: 'Renovación integral',
-    location: 'Wilde · Pintura, LED y puesta a punto',
-    beforeImg:
-      'https://images.unsplash.com/photo-1562778612-e1e0cda9915c?auto=format&fit=crop&w=1200&q=80',
-    afterImg: '/images/hero-pool.jpg',
-    beforeFilter: 'saturate(0.45) contrast(1.1) brightness(0.78) sepia(0.25)',
-    cta: 'Hola Piscinas Wilde! Tengo una pileta para renovar y quiero consultar presupuesto.',
+    id: 'obra-pintura',
+    label: 'Obra gruesa → Terminada',
+    location: 'Wilde · Prueba hidráulica, pintura y borde atérmico',
+    beforeImg: '/images/obras/obra-prueba-hidraulica-1.jpg',
+    afterImg: '/images/obras/obra-pintura-escalera.jpg',
+    cta: 'Hola Piscinas Wilde! Vi el antes y después en su web y quiero pedir presupuesto.',
   },
   {
-    id: 'obra-nueva',
-    label: 'Hormigón con playa húmeda',
-    location: 'Quilmes · Diseño a medida llave en mano',
-    beforeImg: '/images/hormigon-pool.jpg',
-    afterImg: '/images/hero-pool.jpg',
-    beforeFilter: 'grayscale(0.7) brightness(0.8)',
-    cta: 'Hola Piscinas Wilde! Vi el antes y después en su web y quiero consultar por mi pileta.',
+    id: 'dia-noche',
+    label: 'Día → Luces LED noche',
+    location: 'Zona Sur · Circuito eléctrico e iluminación subacuática',
+    beforeImg: '/images/obras/obra-prueba-hidraulica-2.jpg',
+    afterImg: '/images/obras/obra-luces-nocturna.jpg',
+    cta: 'Hola Piscinas Wilde! Quiero consultar por luces LED y puesta a punto para mi pileta.',
   },
 ];
 
@@ -47,13 +44,13 @@ export function BeforeAfterSlider({ cases: customCases }) {
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <span className="inline-block rounded-full bg-sky-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-brand-ocean">
-              Resultados reales
+              Obras reales
             </span>
             <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-brand-navy sm:text-4xl">
               Deslizá y mirá el cambio
             </h2>
             <p className="mt-1.5 text-sm text-slate-600 sm:text-base">
-              Mové la barra con el dedo para comparar el estado inicial y el resultado final.
+              Mové la barra con el dedo para comparar el proceso de obra y el resultado final.
             </p>
           </div>
 
@@ -94,7 +91,6 @@ export function BeforeAfterSlider({ cases: customCases }) {
           }}
           className="relative mt-6 aspect-[4/3] w-full cursor-ew-resize select-none overflow-hidden rounded-3xl bg-brand-deep shadow-water touch-none sm:aspect-[16/9]"
         >
-          {/* Imagen DESPUÉS (fondo completo) */}
           <img
             src={current.afterImg}
             alt={`Después — ${current.label}`}
@@ -102,7 +98,6 @@ export function BeforeAfterSlider({ cases: customCases }) {
             className="absolute inset-0 h-full w-full object-cover"
           />
 
-          {/* Imagen ANTES (recortada según pos%) */}
           <div
             className="absolute inset-0 overflow-hidden"
             style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
@@ -111,12 +106,10 @@ export function BeforeAfterSlider({ cases: customCases }) {
               src={current.beforeImg}
               alt={`Antes — ${current.label}`}
               draggable={false}
-              style={current.beforeFilter ? { filter: current.beforeFilter } : undefined}
               className="h-full w-full object-cover"
             />
           </div>
 
-          {/* Etiquetas */}
           <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-brand-deep/80 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-white backdrop-blur-sm">
             Antes
           </span>
@@ -124,7 +117,6 @@ export function BeforeAfterSlider({ cases: customCases }) {
             Después
           </span>
 
-          {/* Línea divisoria + manija táctil */}
           <div
             className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-[0_0_12px_rgba(255,255,255,0.9)]"
             style={{ left: `${pos}%` }}
@@ -134,7 +126,6 @@ export function BeforeAfterSlider({ cases: customCases }) {
             </div>
           </div>
 
-          {/* Control accesible */}
           <input
             type="range"
             min={5}

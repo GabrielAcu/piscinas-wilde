@@ -6,41 +6,45 @@ import { getWhatsAppUrl } from '../config/brand';
 const STORIES = [
   {
     id: 'st-1',
-    label: 'Obra en Wilde',
-    tag: 'Hormigón + Cascada',
-    image: '/images/hero-pool.jpg',
-    caption: 'Piscina de hormigón armado terminada con cascada y borde atérmico.',
+    label: 'Escalera y pintura',
+    tag: 'Obra real',
+    image: '/images/obras/obra-pintura-escalera.jpg',
+    caption: 'Escalera romana completa, skimmer nuevo, luces LED y borde atérmico.',
   },
   {
     id: 'st-2',
-    label: 'Playa húmeda',
-    tag: 'Venecitas',
-    image: '/images/hormigon-pool.jpg',
-    caption: 'Playa húmeda para reposeras + revestimiento completo en venecitas.',
+    label: 'Sala máquinas',
+    tag: 'Bombas y filtros',
+    image: '/images/obras/obra-sala-maquinas.jpg',
+    caption: 'Instalación completa de filtro, bomba, 3 llaves esféricas y tablero.',
   },
   {
     id: 'st-3',
-    label: 'Fibra en días',
-    tag: 'Llave en mano',
-    image:
-      'https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=1000&q=85',
-    caption: 'Instalación rápida de fibra con bomba, filtro y vereda atérmica.',
+    label: 'Luces noche',
+    tag: 'Iluminación LED',
+    image: '/images/obras/obra-luces-nocturna.jpg',
+    caption: 'Iluminación LED subacuática 12V lista para disfrutar de noche.',
   },
   {
     id: 'st-4',
-    label: 'Luces LED',
-    tag: 'Remodelación',
-    image:
-      'https://images.unsplash.com/photo-1572331165267-854da2b10ccc?auto=format&fit=crop&w=1000&q=85',
-    caption: 'Renovación completa con iluminación LED nocturna e impermeabilización.',
+    label: 'Sin pérdidas',
+    tag: 'Prueba hidráulica',
+    image: '/images/obras/obra-prueba-hidraulica-1.jpg',
+    caption: 'Control de estanqueidad y nivelación antes de la terminación final.',
   },
   {
     id: 'st-5',
-    label: 'Sin pérdidas',
-    tag: 'Prueba hidráulica',
-    image:
-      'https://images.unsplash.com/photo-1560749003-f4b1e17e2dff?auto=format&fit=crop&w=1000&q=85',
-    caption: 'Control de estanqueidad y cañerías antes de entregar cada obra.',
+    label: 'Retornos',
+    tag: 'Terminaciones',
+    image: '/images/obras/obra-detalle-retorno.jpg',
+    caption: 'Pintura impermeable, retornos orientables y losetas atérmicas.',
+  },
+  {
+    id: 'st-6',
+    label: 'Playa húmeda',
+    tag: 'Diseño a medida',
+    image: '/images/hormigon-pool.jpg',
+    caption: 'Playa húmeda con venecitas y solárium pensado para toda la familia.',
   },
 ];
 
@@ -83,7 +87,7 @@ export function StoriesShowcase() {
                   </span>
                 </div>
               </div>
-              <span className="max-w-[80px] truncate text-[11px] font-bold text-slate-700">
+              <span className="max-w-[82px] truncate text-[11px] font-bold text-slate-700">
                 {story.label}
               </span>
             </button>
@@ -102,7 +106,6 @@ export function StoriesShowcase() {
             className="relative aspect-[9/16] w-full max-w-sm overflow-hidden rounded-3xl bg-brand-deep shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Barras de progreso superiores */}
             <div className="absolute inset-x-3 top-3 z-20 flex gap-1.5">
               {STORIES.map((s, idx) => (
                 <div

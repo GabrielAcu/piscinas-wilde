@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { Lock } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { BRAND } from '../config/brand';
 import { ZONA_SUR_CITIES } from '../data/seoRoutes';
@@ -93,13 +92,7 @@ export function Footer() {
           <p>
             © {new Date().getFullYear()} {BRAND.name}. Todos los derechos reservados.
           </p>
-          <Link
-            to="/admin"
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sky-100/50 transition hover:bg-white/5 hover:text-sky-200"
-          >
-            <Lock className="h-3 w-3" />
-            <span>Panel de obras</span>
-          </Link>
+          <p className="text-sky-100/50">Wilde · Avellaneda · Zona Sur</p>
         </div>
       </div>
     </footer>

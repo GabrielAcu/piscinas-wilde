@@ -76,7 +76,7 @@ export function FibraPage() {
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-6">
               <img
-                src="https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=1200&q=85"
+                src="/images/hero-pool.jpg"
                 alt="Piscina de fibra instalada con borde atérmico en jardín"
                 onError={(e) => {
                   e.currentTarget.src = FALLBACK_POOL_IMAGE;
