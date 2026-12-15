@@ -1,5 +1,60 @@
 export const QUOTE_TEMPLATES = [
   {
+    id: 'rehabilitacion-pesada',
+    label: 'Rehab. Integral (Skimmer + Tablero + Pintura)',
+    projectTitle:
+      'Rehabilitación Integral: Cambio de Skimmer, Toma de Fondo, Colector, Tablero Eléctrico y Pintura',
+    estimatedTime: '7 a 10 días hábiles (sujeto a clima y excavación)',
+    paymentTerms:
+      '50% al inicio para acopio y comienzo de obra hidráulica · 30% al finalizar cañerías y tablero · 20% contra entrega y prueba en marcha',
+    notes:
+      'ETAPA 1 (Obra pesada hidráulica y eléctrica): cambio de skimmer bajo atérmico, excavación y empalme de toma de fondo, colector nuevo de filtrado y tablero reglamentario con disyuntor/timer/12V. ETAPA 2: desagote, limpieza profunda, pintura (2 manos) y puesta en marcha. Alcance sujeto a estado real del caño de toma de fondo al descubrirlo.',
+    items: [
+      {
+        name: 'Cambio de skimmer roto y recolocación de atérmico',
+        detail:
+          'Retiro de loseta atérmica, descubrimiento de cañería, corte y empalme de skimmer nuevo, sellado hidráulico y recolocación de atérmico',
+        qty: 1,
+        unitPrice: 380000,
+      },
+      {
+        name: 'Excavación y empalme de cañería de toma de fondo',
+        detail:
+          'Excavación en sala de máquinas hasta descubrir tramo sano, corte de sector dañado y empalme con accesorios nuevos',
+        qty: 1,
+        unitPrice: 320000,
+      },
+      {
+        name: 'Reforma integral de colector y sistema de filtrado',
+        detail:
+          'Eliminación de tramos/abrazaderas oxidadas, llaves de paso esféricas, uniones dobles, reconexión a bomba/filtro y prueba hidráulica',
+        qty: 1,
+        unitPrice: 340000,
+      },
+      {
+        name: 'Tablero eléctrico nuevo + circuito bomba y luces 12V',
+        detail:
+          'Gabinete estanco, disyuntor diferencial, térmicas, timer automático, transformador 12V, cableado de bomba y fijación/conexión de luces',
+        qty: 1,
+        unitPrice: 360000,
+      },
+      {
+        name: 'Vaciado, limpieza profunda y preparación de superficie',
+        detail:
+          'Desagote completo, extracción de barro/algas, hidrolavado, lavado ácido y preparación de paredes y piso',
+        qty: 1,
+        unitPrice: 240000,
+      },
+      {
+        name: 'Pintura integral de piscina (2 manos) y puesta a punto',
+        detail:
+          'Sellado de detalles superficiales, aplicación de 2 manos de pintura para piscina y prueba general de funcionamiento',
+        qty: 1,
+        unitPrice: 460000,
+      },
+    ],
+  },
+  {
     id: 'hormigon-6x3',
     label: 'Hormigón 6×3 m',
     projectTitle: 'Construcción de Piscina de Hormigón Armado 6,00 × 3,00 m',
