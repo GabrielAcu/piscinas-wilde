@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   CloudUpload,
   Database,
+  FileText,
   Film,
   Image as ImageIcon,
   Lock,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
 import { SeoHead } from '../components/SeoHead';
+import { QuoteBuilder } from '../components/QuoteBuilder';
 import { DEFAULT_GALLERY } from '../data/siteContent';
 
 const CATEGORIES = ['Hormigón', 'Fibra', 'Remodelación', 'Mantenimiento'];
@@ -34,6 +36,7 @@ export function AdminPage() {
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
 
+  const [activeTab, setActiveTab] = useState('quotes');
   const [dbConfigured, setDbConfigured] = useState(null);
   const [cloudinaryConfigured, setCloudinaryConfigured] = useState(false);
   const [items, setItems] = useState([]);
@@ -97,7 +100,7 @@ export function AdminPage() {
       if (!res.ok || !data?.token) {
         if (res.status === 404 || !data) {
           setAuthError(
-            'Las funciones /api todavía no están activas en Vite local (funcionan al desplegar en Vercel o con vercel dev).'
+            'Las funciones /api están disponibles en la web desplegada en Vercel (https://piscinas-wilde.vercel.app/admin).'
           );
         } else {
           setAuthError(data.error || 'Contraseña incorrecta');
@@ -246,11 +249,12 @@ export function AdminPage() {
   return (
     <div className="min-h-screen bg-brand-sand">
       <SeoHead
-        title="Panel de Obras | Piscinas Wilde"
-        description="Administración interna de fotos y videos de Piscinas Wilde."
+        title="Panel de Obras y Presupuestos | Piscinas Wilde"
+        description="Administración interna de presupuestos, fotos y videos de Piscinas Wilde."
         path="/admin"
         noindex
       />
+
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
           <Link to="/" className="inline-flex items-center gap-3">
@@ -279,15 +283,14 @@ export function AdminPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5">
           <div>
             <h1 className="font-display text-2xl font-extrabold text-brand-navy">
-              Panel de Obras — Fotos y Videos
+              Panel Piscinas Wilde
             </h1>
             <p className="mt-1 text-sm text-slate-600">
-              Subí fotos y videos desde el celular o la computadora para actualizar la galería
-              pública.
+              Creá presupuestos personalizados en PDF/WhatsApp y administrá fotos y videos de obras.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -299,7 +302,7 @@ export function AdminPage() {
               }`}
             >
               <Database className="h-3.5 w-3.5" />
-              <span>{dbConfigured ? 'Neon DB conectado' : 'Neon DB sin configurar'}</span>
+              <span>{dbConfigured ? 'Neon DB conectado' : 'Modo instantáneo (sin Neon)'}</span>
             </span>
             <span
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${
@@ -322,11 +325,10 @@ export function AdminPage() {
               <Lock className="h-6 w-6" />
             </div>
             <h2 className="mt-4 font-display text-xl font-extrabold text-brand-navy">
-              Ingresar al administrador
+              Ingresar al panel
             </h2>
             <p className="mt-1 text-sm text-slate-600">
-              Ingresá la clave configurada en <code>ADMIN_PASSWORD</code> para administrar la
-              galería.
+              Ingresá la contraseña de administrador para crear presupuestos o subir obras.
             </p>
 
             <form onSubmit={handleLogin} className="mt-6 space-y-4">
@@ -364,207 +366,240 @@ export function AdminPage() {
             </form>
           </div>
         ) : (
-          <div className="grid gap-8 lg:grid-cols-12">
-            <form
-              onSubmit={handlePublish}
-              className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5"
-            >
-              <h2 className="font-display text-lg font-extrabold text-brand-navy">
-                Nueva foto o video
-              </h2>
+          <>
+            <div className="mb-6 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveTab('quotes')}
+                className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition ${
+                  activeTab === 'quotes'
+                    ? 'bg-brand-navy text-white shadow'
+                    : 'border border-slate-200 bg-white text-slate-700 hover:border-brand-ocean'
+                }`}
+              >
+                <FileText className="h-4 w-4" />
+                <span>Presupuestos Personalizados</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('media')}
+                className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold transition ${
+                  activeTab === 'media'
+                    ? 'bg-brand-navy text-white shadow'
+                    : 'border border-slate-200 bg-white text-slate-700 hover:border-brand-ocean'
+                }`}
+              >
+                <ImageIcon className="h-4 w-4" />
+                <span>Obras (Fotos y Videos)</span>
+              </button>
+            </div>
 
-              <div className="mt-5 space-y-4">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
-                    Archivo (Foto o Video)
-                  </label>
-                  <label className="mt-2 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center transition hover:border-brand-ocean hover:bg-sky-50/40">
-                    <CloudUpload className="h-7 w-7 text-brand-ocean" />
-                    <span className="mt-2 text-xs font-bold text-brand-navy">
-                      {file ? file.name : 'Tocá para elegir foto o video del celular / PC'}
-                    </span>
-                    <input
-                      type="file"
-                      accept="image/*,video/*"
-                      className="hidden"
-                      onChange={(e) => handleFileChange(e.target.files?.[0])}
-                    />
-                  </label>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
-                    O URL directa (opcional si no subís archivo)
-                  </label>
-                  <input
-                    type="url"
-                    value={externalUrl}
-                    onChange={(e) => setExternalUrl(e.target.value)}
-                    placeholder="https://..."
-                    className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-brand-ocean"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
-                    Título de la obra *
-                  </label>
-                  <input
-                    type="text"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Ej: Piscina 8x4 con playa húmeda"
-                    className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-brand-ocean"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
-                      Categoría
-                    </label>
-                    <select
-                      value={category}
-                      onChange={(e) => setCategory(e.target.value)}
-                      className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-ocean"
-                    >
-                      {CATEGORIES.map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
-                      Tipo
-                    </label>
-                    <select
-                      value={mediaType}
-                      onChange={(e) => setMediaType(e.target.value)}
-                      className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-ocean"
-                    >
-                      <option value="image">Foto</option>
-                      <option value="video">Video</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
-                    Localidad
-                  </label>
-                  <input
-                    type="text"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-brand-ocean"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
-                    Descripción breve
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Detalles de terminación, bomba, iluminación..."
-                    className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-brand-ocean"
-                  />
-                </div>
-
-                {errorMessage && (
-                  <div className="rounded-xl bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
-                    {errorMessage}
-                  </div>
-                )}
-
-                {statusMessage && (
-                  <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-700">
-                    <CheckCircle2 className="h-4 w-4" />
-                    <span>{statusMessage}</span>
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-navy py-3.5 text-sm font-bold text-white transition hover:bg-brand-royal disabled:opacity-60"
+            {activeTab === 'quotes' ? (
+              <QuoteBuilder token={token} dbConfigured={dbConfigured} />
+            ) : (
+              <div className="grid gap-8 lg:grid-cols-12">
+                <form
+                  onSubmit={handlePublish}
+                  className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5"
                 >
-                  <Plus className="h-4 w-4" />
-                  <span>{submitting ? 'Subiendo y guardando...' : 'Publicar en galería'}</span>
-                </button>
-              </div>
-            </form>
+                  <h2 className="font-display text-lg font-extrabold text-brand-navy">
+                    Nueva foto o video
+                  </h2>
 
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7">
-              <h2 className="font-display text-lg font-extrabold text-brand-navy">
-                Publicaciones actuales ({items.length})
-              </h2>
-              {loadingItems ? (
-                <p className="mt-4 text-sm text-slate-500">Cargando galería...</p>
-              ) : (
-                <div className="mt-4 space-y-3">
-                  {items.map((item) => {
-                    const isDemo = String(item.id).startsWith('demo-');
-                    const isVideo = (item.mediaType || item.media_type) === 'video';
-                    return (
-                      <div
-                        key={item.id}
-                        className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 p-3"
-                      >
-                        <div className="flex items-center gap-3.5 min-w-0">
-                          <div className="flex h-14 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100">
-                            {isVideo ? (
-                              <Film className="h-6 w-6 text-brand-ocean" />
-                            ) : (
-                              <img
-                                src={item.url}
-                                alt={item.title}
-                                className="h-full w-full object-cover"
-                              />
+                  <div className="mt-5 space-y-4">
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                        Archivo (Foto o Video)
+                      </label>
+                      <label className="mt-2 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center transition hover:border-brand-ocean hover:bg-sky-50/40">
+                        <CloudUpload className="h-7 w-7 text-brand-ocean" />
+                        <span className="mt-2 text-xs font-bold text-brand-navy">
+                          {file ? file.name : 'Tocá para elegir foto o video del celular / PC'}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/*,video/*"
+                          className="hidden"
+                          onChange={(e) => handleFileChange(e.target.files?.[0])}
+                        />
+                      </label>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                        O URL directa (opcional si no subís archivo)
+                      </label>
+                      <input
+                        type="url"
+                        value={externalUrl}
+                        onChange={(e) => setExternalUrl(e.target.value)}
+                        placeholder="https://..."
+                        className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-brand-ocean"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                        Título de la obra *
+                      </label>
+                      <input
+                        type="text"
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        placeholder="Ej: Piscina 8x4 con playa húmeda"
+                        className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-brand-ocean"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                          Categoría
+                        </label>
+                        <select
+                          value={category}
+                          onChange={(e) => setCategory(e.target.value)}
+                          className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-ocean"
+                        >
+                          {CATEGORIES.map((c) => (
+                            <option key={c} value={c}>
+                              {c}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                          Tipo
+                        </label>
+                        <select
+                          value={mediaType}
+                          onChange={(e) => setMediaType(e.target.value)}
+                          className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand-ocean"
+                        >
+                          <option value="image">Foto</option>
+                          <option value="video">Video</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                        Localidad
+                      </label>
+                      <input
+                        type="text"
+                        value={location}
+                        onChange={(e) => setLocation(e.target.value)}
+                        className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-brand-ocean"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
+                        Descripción breve
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        placeholder="Detalles de terminación, bomba, iluminación..."
+                        className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-brand-ocean"
+                      />
+                    </div>
+
+                    {errorMessage && (
+                      <div className="rounded-xl bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+                        {errorMessage}
+                      </div>
+                    )}
+
+                    {statusMessage && (
+                      <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-700">
+                        <CheckCircle2 className="h-4 w-4" />
+                        <span>{statusMessage}</span>
+                      </div>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-navy py-3.5 text-sm font-bold text-white transition hover:bg-brand-royal disabled:opacity-60"
+                    >
+                      <Plus className="h-4 w-4" />
+                      <span>{submitting ? 'Subiendo y guardando...' : 'Publicar en galería'}</span>
+                    </button>
+                  </div>
+                </form>
+
+                <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7">
+                  <h2 className="font-display text-lg font-extrabold text-brand-navy">
+                    Publicaciones actuales ({items.length})
+                  </h2>
+                  {loadingItems ? (
+                    <p className="mt-4 text-sm text-slate-500">Cargando galería...</p>
+                  ) : (
+                    <div className="mt-4 space-y-3">
+                      {items.map((item) => {
+                        const isDemo = String(item.id).startsWith('demo-');
+                        const isVideo = (item.mediaType || item.media_type) === 'video';
+                        return (
+                          <div
+                            key={item.id}
+                            className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 p-3"
+                          >
+                            <div className="flex items-center gap-3.5 min-w-0">
+                              <div className="flex h-14 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100">
+                                {isVideo ? (
+                                  <Film className="h-6 w-6 text-brand-ocean" />
+                                ) : (
+                                  <img
+                                    src={item.url}
+                                    alt={item.title}
+                                    className="h-full w-full object-cover"
+                                  />
+                                )}
+                              </div>
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2 text-[11px] font-bold uppercase text-brand-ocean">
+                                  {isVideo ? (
+                                    <Film className="h-3 w-3" />
+                                  ) : (
+                                    <ImageIcon className="h-3 w-3" />
+                                  )}
+                                  <span>{item.category}</span>
+                                  {isDemo && (
+                                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">
+                                      Demo base
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="truncate font-display text-sm font-bold text-brand-navy">
+                                  {item.title}
+                                </p>
+                                <p className="truncate text-xs text-slate-500">{item.location}</p>
+                              </div>
+                            </div>
+
+                            {!isDemo && (
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(item.id)}
+                                className="shrink-0 rounded-xl p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                                aria-label={`Eliminar ${item.title}`}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
                             )}
                           </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2 text-[11px] font-bold uppercase text-brand-ocean">
-                              {isVideo ? (
-                                <Film className="h-3 w-3" />
-                              ) : (
-                                <ImageIcon className="h-3 w-3" />
-                              )}
-                              <span>{item.category}</span>
-                              {isDemo && (
-                                <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">
-                                  Demo base
-                                </span>
-                              )}
-                            </div>
-                            <p className="truncate font-display text-sm font-bold text-brand-navy">
-                              {item.title}
-                            </p>
-                            <p className="truncate text-xs text-slate-500">{item.location}</p>
-                          </div>
-                        </div>
-
-                        {!isDemo && (
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(item.id)}
-                            className="shrink-0 rounded-xl p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
-                            aria-label={`Eliminar ${item.title}`}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          </div>
+              </div>
+            )}
+          </>
         )}
       </main>
     </div>

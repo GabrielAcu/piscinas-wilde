@@ -22,3 +22,26 @@ export async function ensureSchema(sql) {
     )
   `;
 }
+
+export async function ensureQuotesSchema(sql) {
+  await sql`
+    CREATE TABLE IF NOT EXISTS quotes (
+      id SERIAL PRIMARY KEY,
+      slug VARCHAR(64) UNIQUE NOT NULL,
+      quote_number VARCHAR(40) NOT NULL,
+      client_name VARCHAR(160) NOT NULL,
+      client_phone VARCHAR(40) DEFAULT '',
+      client_location VARCHAR(160) DEFAULT '',
+      project_title VARCHAR(200) NOT NULL,
+      currency VARCHAR(10) NOT NULL DEFAULT 'ARS',
+      valid_days INTEGER NOT NULL DEFAULT 15,
+      estimated_time VARCHAR(120) DEFAULT '',
+      payment_terms TEXT DEFAULT '',
+      notes TEXT DEFAULT '',
+      discount NUMERIC(12, 2) NOT NULL DEFAULT 0,
+      total NUMERIC(12, 2) NOT NULL DEFAULT 0,
+      items_json JSONB NOT NULL DEFAULT '[]'::jsonb,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+}

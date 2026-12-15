@@ -7,6 +7,7 @@ import { ObrasPage } from './pages/ObrasPage';
 import { ZonasPage } from './pages/ZonasPage';
 import { ContactoPage } from './pages/ContactoPage';
 import { AdminPage } from './pages/AdminPage';
+import { PresupuestoViewPage } from './pages/PresupuestoViewPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { REDIRECT_RULES } from './data/seoRoutes';
 
@@ -22,6 +23,8 @@ export default function App() {
         <Route path="/zonas" element={<ZonasPage />} />
         <Route path="/zonas/:ciudad" element={<ZonasPage />} />
         <Route path="/contacto" element={<ContactoPage />} />
+        <Route path="/presupuesto" element={<PresupuestoViewPage />} />
+        <Route path="/presupuesto/:slug" element={<PresupuestoViewPage />} />
         <Route path="/admin" element={<AdminPage />} />
 
         {REDIRECT_RULES.map((rule) => (

@@ -19,7 +19,7 @@
     { "source": "/trabajos", "destination": "/obras", "permanent": true },
     { "source": "/trabajos.html", "destination": "/obras", "permanent": true },
     { "source": "/proyectos", "destination": "/obras", "permanent": true },
-    { "source": "/presupuesto", "destination": "/contacto", "permanent": true },
+    { "source": "/presupuestar", "destination": "/contacto", "permanent": true },
     { "source": "/contacto.html", "destination": "/contacto", "permanent": true },
     { "source": "/zona-sur", "destination": "/zonas", "permanent": true },
     { "source": "/wilde", "destination": "/zonas/wilde", "permanent": true },

@@ -210,7 +210,7 @@ export const REDIRECT_RULES = [
   { source: '/trabajos', destination: '/obras' },
   { source: '/trabajos.html', destination: '/obras' },
   { source: '/proyectos', destination: '/obras' },
-  { source: '/presupuesto', destination: '/contacto' },
+  { source: '/presupuestar', destination: '/contacto' },
   { source: '/contacto.html', destination: '/contacto' },
   { source: '/zona-sur', destination: '/zonas' },
   { source: '/wilde', destination: '/zonas/wilde' },
