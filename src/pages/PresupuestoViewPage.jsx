@@ -4,6 +4,7 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  Download,
   MapPin,
   MessageCircle,
   Printer,
@@ -12,6 +13,7 @@ import {
 import { BrandLogo } from '../components/BrandLogo';
 import { SeoHead } from '../components/SeoHead';
 import { BRAND, getWhatsAppUrl } from '../config/brand';
+import { downloadQuotePdf } from '../utils/generateQuotePdf';
 import {
   calcQuoteTotals,
   decodeQuotePayload,
@@ -143,11 +145,20 @@ export function PresupuestoViewPage() {
         <div className="flex flex-wrap gap-2.5">
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={() => downloadQuotePdf(quote)}
             className="inline-flex items-center gap-2 rounded-full bg-brand-navy px-5 py-2.5 text-xs font-bold text-white shadow transition hover:bg-brand-royal sm:text-sm"
           >
+            <Download className="h-4 w-4" />
+            <span>Descargar PDF</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-brand-navy transition hover:border-brand-ocean sm:text-sm"
+          >
             <Printer className="h-4 w-4" />
-            <span>Descargar PDF / Imprimir</span>
+            <span>Imprimir</span>
           </button>
 
           <a

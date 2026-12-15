@@ -2,13 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Check,
   Copy,
+  Download,
   ExternalLink,
   FileText,
   MessageCircle,
   Plus,
-  Printer,
   Trash2,
 } from 'lucide-react';
+import { downloadQuotePdf } from '../utils/generateQuotePdf';
 import {
   buildQuoteWhatsAppUrl,
   calcQuoteTotals,
@@ -614,15 +615,23 @@ export function QuoteBuilder({ token, dbConfigured }) {
                 <span>{saving ? 'Generando...' : 'Generar presupuesto'}</span>
               </button>
 
+              <button
+                type="button"
+                onClick={() => downloadQuotePdf(currentQuoteObj)}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-4 py-3.5 text-sm font-extrabold text-brand-navy shadow transition hover:bg-sky-50"
+              >
+                <Download className="h-4 w-4 text-brand-ocean" />
+                <span>Descargar archivo PDF</span>
+              </button>
+
               <a
                 href={activeLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/20"
               >
-                <Printer className="h-4 w-4" />
-                <span>Ver / Descargar PDF</span>
-                <ExternalLink className="h-3.5 w-3.5" />
+                <ExternalLink className="h-4 w-4" />
+                <span>Ver enlace web del cliente</span>
               </a>
 
               <a
