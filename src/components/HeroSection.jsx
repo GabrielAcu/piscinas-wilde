@@ -82,7 +82,7 @@ export function HeroSection() {
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-sky-100/85 sm:text-sm">
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="h-4 w-4 text-sky-300" />
-              Presupuesto sin cargo
+              Presupuesto por WhatsApp sin cargo
             </span>
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="h-4 w-4 text-sky-300" />

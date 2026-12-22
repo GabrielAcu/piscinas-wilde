@@ -7,7 +7,7 @@ export function PageHeader({
   title,
   subtitle,
   breadcrumbs = [],
-  ctaText = 'Pedir presupuesto sin cargo',
+  ctaText = 'Pedir presupuesto',
   ctaMessage,
 }) {
   return (

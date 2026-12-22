@@ -26,7 +26,7 @@ export function Footer() {
               <li><Link to="/piscinas-fibra" className="hover:text-sky-300">Piscinas de Fibra</Link></li>
               <li><Link to="/servicios" className="hover:text-sky-300">Servicios y Reparaciones</Link></li>
               <li><Link to="/obras" className="hover:text-sky-300">Obras Realizadas</Link></li>
-              <li><Link to="/contacto" className="hover:text-sky-300">Presupuesto Sin Cargo</Link></li>
+              <li><Link to="/contacto" className="hover:text-sky-300">Pedir Presupuesto</Link></li>
             </ul>
           </div>
 

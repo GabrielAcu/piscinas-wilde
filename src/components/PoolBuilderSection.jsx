@@ -79,7 +79,7 @@ export function PoolBuilderSection() {
   const selectedExtrasLabels = EXTRAS.filter((e) => extras.includes(e.id)).map((e) => e.label);
 
   const whatsappMessage = [
-    'Hola Piscinas Wilde! Armé mi idea en la web y quiero presupuesto sin cargo:',
+    'Hola Piscinas Wilde! Armé mi idea en la web y quiero pedir presupuesto:',
     `• Proyecto: ${projectType.label}`,
     `• Medidas aprox.: ${size.label} (${metrics.area} m² / ~${metrics.liters} L)`,
     selectedExtrasLabels.length > 0

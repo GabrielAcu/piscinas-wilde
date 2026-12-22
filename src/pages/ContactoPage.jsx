@@ -24,8 +24,8 @@ export function ContactoPage() {
       />
 
       <PageHeader
-        badge="Atención personalizada · Sin cargo"
-        title="Pedí tu Presupuesto Sin Cargo"
+        badge="Atención personalizada · Lun a Vie 9 a 17 hs"
+        title="Pedí tu Presupuesto"
         subtitle="Escribinos por WhatsApp al 11 6976-4506 o completá el formulario rápido. Te asesoramos según las medidas y el terreno de tu casa en Wilde y Zona Sur."
         breadcrumbs={[
           { label: 'Inicio', to: '/' },

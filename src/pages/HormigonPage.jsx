@@ -78,7 +78,7 @@ export function HormigonPage() {
           { label: 'Piscinas de Hormigón', to: '/piscinas-hormigon' },
         ]}
         ctaText="Cotizar piscina de hormigón"
-        ctaMessage="Hola Piscinas Wilde! Quiero pedir un presupuesto sin cargo para construir una piscina de hormigón armado."
+        ctaMessage="Hola Piscinas Wilde! Quiero pedir presupuesto para construir una piscina de hormigón armado."
       />
 
       <section className="bg-white py-16 sm:py-20">
@@ -130,7 +130,7 @@ export function HormigonPage() {
                   className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-6 py-3.5 text-sm font-bold text-white shadow transition hover:bg-emerald-600"
                 >
                   <MessageCircle className="h-4 w-4" />
-                  <span>Pedir visita técnica sin cargo</span>
+                  <span>Coordinar visita técnica</span>
                 </a>
                 <Link
                   to="/piscinas-fibra"

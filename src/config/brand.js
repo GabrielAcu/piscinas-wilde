@@ -27,7 +27,7 @@ export const BRAND = {
 };
 
 export function getWhatsAppUrl(
-  message = 'Hola Piscinas Wilde! Quiero pedir un presupuesto sin cargo para mi piscina.'
+  message = 'Hola Piscinas Wilde! Quiero pedir un presupuesto para mi piscina.'
 ) {
   return `https://wa.me/${BRAND.whatsappNumber}?text=${encodeURIComponent(message)}`;
 }

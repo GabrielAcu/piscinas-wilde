@@ -117,7 +117,7 @@ export function Navbar() {
               className="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3.5 text-base font-bold text-white shadow"
             >
               <MessageCircle className="h-5 w-5" />
-              <span>Pedir presupuesto sin cargo</span>
+              <span>Pedir presupuesto</span>
             </a>
           </div>
         </div>

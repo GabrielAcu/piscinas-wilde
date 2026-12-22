@@ -171,12 +171,12 @@ export const SEO_ROUTES = [
   })),
   {
     path: '/contacto',
-    title: 'Presupuesto Sin Cargo y Contacto | Piscinas Wilde — 11 6976-4506',
+    title: 'Pedir Presupuesto y Contacto | Piscinas Wilde — 11 6976-4506',
     description:
-      'Pedí tu presupuesto sin cargo por WhatsApp (11 6976-4506) o email. Construcción, remodelación y mantenimiento de piscinas en Wilde y Zona Sur.',
+      'Pedí tu presupuesto orientativo por WhatsApp (11 6976-4506) o email. Visitas técnicas según distancia (descontable si se realiza el trabajo).',
     keywords:
       'presupuesto piscina wilde, telefono piscinas wilde, contacto construccion piletas zona sur',
-    h1: 'Pedí tu Presupuesto Sin Cargo',
+    h1: 'Pedí tu Presupuesto',
     priority: '0.8',
     changefreq: 'monthly',
   },

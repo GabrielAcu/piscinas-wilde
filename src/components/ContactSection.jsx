@@ -20,7 +20,7 @@ export function ContactSection() {
   const handleSubmit = (e) => {
     e.preventDefault();
     const lines = [
-      'Hola Piscinas Wilde! Quiero pedir un presupuesto sin cargo.',
+      'Hola Piscinas Wilde! Quiero pedir un presupuesto.',
       name ? `• Nombre: ${name}` : null,
       neighborhood ? `• Zona / Localidad: ${neighborhood}` : null,
       `• Consulta: ${service}`,
@@ -36,7 +36,7 @@ export function ContactSection() {
         <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
           <div className="lg:col-span-5">
             <span className="inline-block rounded-full bg-sky-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-brand-ocean">
-              Presupuesto sin cargo
+              Pedí tu presupuesto
             </span>
             <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-brand-navy sm:text-4xl">
               Hablemos de tu proyecto
@@ -105,8 +105,11 @@ export function ContactSection() {
                     Atención
                   </div>
                   <div className="text-sm font-semibold text-brand-navy">
-                    Consultas y presupuestos todos los días · Sin cargo
+                    Lunes a Viernes de 9 a 17 hs
                   </div>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    Presupuesto orientativo por WhatsApp sin cargo · Visitas técnicas según distancia (100% descontable si se realiza el trabajo).
+                  </p>
                 </div>
               </div>
             </div>

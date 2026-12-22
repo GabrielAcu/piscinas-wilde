@@ -48,8 +48,8 @@ export function ZonasPage() {
             { label: 'Zonas', to: '/zonas' },
             { label: city.name, to: `/zonas/${city.slug}` },
           ]}
-          ctaText={`Presupuesto sin cargo en ${city.name}`}
-          ctaMessage={`Hola Piscinas Wilde! Soy de ${city.name} y quiero pedir un presupuesto sin cargo para mi piscina.`}
+          ctaText={`Pedir presupuesto en ${city.name}`}
+          ctaMessage={`Hola Piscinas Wilde! Soy de ${city.name} y quiero pedir presupuesto para mi piscina.`}
         />
 
         <section className="bg-white py-16 sm:py-20">
@@ -60,9 +60,9 @@ export function ZonasPage() {
                   Servicio completo en {city.name} y alrededores
                 </h2>
                 <p className="mt-3 text-base leading-relaxed text-slate-600">
-                  Realizamos visita técnica en domicilio sin cargo para evaluar dimensiones,
-                  accesos y características del terreno antes de entregarte el presupuesto
-                  cerrado.
+                  Realizamos presupuesto orientativo por WhatsApp sin cargo y coordinamos visita
+                  técnica en domicilio según distancia (100% descontable si se realiza el trabajo)
+                  para evaluar dimensiones, accesos y características del terreno.
                 </p>
 
                 <ul className="mt-6 space-y-3.5">
@@ -103,7 +103,7 @@ export function ZonasPage() {
                   </p>
                   <a
                     href={getWhatsAppUrl(
-                      `Hola Piscinas Wilde! Estoy en ${city.name} y quiero coordinar presupuesto sin cargo.`
+                      `Hola Piscinas Wilde! Estoy en ${city.name} y quiero coordinar presupuesto.`
                     )}
                     target="_blank"
                     rel="noopener noreferrer"

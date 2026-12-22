@@ -116,7 +116,7 @@ export const SERVICES = [
     category: 'Instalaciones',
     title: 'Asesoramiento personalizado',
     description:
-      'Evaluamos tu terreno y te guiamos en cada decisión técnica con presupuesto sin cargo.',
+      'Evaluamos tu proyecto por WhatsApp sin cargo y coordinamos visita técnica según distancia (100% descontable si se realiza el trabajo).',
     icon: 'Compass',
   },
 ];
@@ -241,8 +241,8 @@ export const DEFAULT_GALLERY = [
 
 export const FAQS = [
   {
-    q: '¿El presupuesto tiene algún costo?',
-    a: 'No, el presupuesto es 100% sin cargo. Nos escribís por WhatsApp con las medidas aproximadas o fotos de tu espacio y coordinamos asesoramiento personalizado.',
+    q: '¿El presupuesto o la visita técnica tienen costo?',
+    a: 'La orientación y presupuesto aproximado por WhatsApp (mandando fotos y medidas) es sin cargo. En cuanto a visitas técnicas a domicilio, en el radio cercano a nuestra base en Wilde son sin cargo y para distancias mayores tienen un viático según zona, 100% descontable si se realiza el trabajo.',
   },
   {
     q: '¿Qué me conviene más: hormigón armado o fibra?',

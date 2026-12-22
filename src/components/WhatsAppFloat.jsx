@@ -14,7 +14,7 @@ export function WhatsAppFloat() {
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/60 opacity-75" />
         <MessageCircle className="relative h-6 w-6" />
       </span>
-      <span className="text-sm font-bold">Presupuesto sin cargo</span>
+      <span className="text-sm font-bold">Pedir presupuesto</span>
     </a>
   );
 }
