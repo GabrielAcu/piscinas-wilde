@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -8,6 +8,7 @@ import {
   FileText,
   Film,
   Image as ImageIcon,
+  KeyRound,
   Lock,
   LogOut,
   Plus,
@@ -35,6 +36,16 @@ export function AdminPage() {
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
+  const [googleClientId, setGoogleClientId] = useState('');
+  const [showForgotHelp, setShowForgotHelp] = useState(false);
+  const googleBtnRef = useRef(null);
+
+  const [showChangePass, setShowChangePass] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passStatus, setPassStatus] = useState('');
+  const [passError, setPassError] = useState('');
+  const [passSaving, setPassSaving] = useState(false);
 
   const [activeTab, setActiveTab] = useState('quotes');
   const [dbConfigured, setDbConfigured] = useState(null);
@@ -84,7 +95,115 @@ export function AdminPage() {
 
   useEffect(() => {
     fetchGallery();
+    fetch('/api/auth')
+      .then((r) => (r.ok ? safeJson(r) : null))
+      .then((d) => {
+        if (d?.googleEnabled && d?.googleClientId) {
+          setGoogleClientId(d.googleClientId);
+        }
+      })
+      .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (token || !googleClientId) return;
+
+    const handleGoogleCredential = async (response) => {
+      if (!response?.credential) return;
+      setAuthError('');
+      setAuthLoading(true);
+      try {
+        const res = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'google', credential: response.credential }),
+        });
+        const data = await safeJson(res);
+        if (!res.ok || !data?.token) {
+          setAuthError(data?.error || 'No se pudo iniciar sesión con Google.');
+          return;
+        }
+        localStorage.setItem(TOKEN_KEY, data.token);
+        setToken(data.token);
+      } catch {
+        setAuthError('No se pudo conectar con /api/auth para validar Google.');
+      } finally {
+        setAuthLoading(false);
+      }
+    };
+
+    const renderButton = () => {
+      if (!window.google?.accounts?.id || !googleBtnRef.current) return;
+      window.google.accounts.id.initialize({
+        client_id: googleClientId,
+        callback: handleGoogleCredential,
+      });
+      googleBtnRef.current.innerHTML = '';
+      window.google.accounts.id.renderButton(googleBtnRef.current, {
+        theme: 'outline',
+        size: 'large',
+        width: 360,
+        text: 'continue_with',
+        shape: 'pill',
+        locale: 'es',
+      });
+    };
+
+    if (window.google?.accounts?.id) {
+      renderButton();
+      return;
+    }
+
+    const existing = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+    if (existing) {
+      existing.addEventListener('load', renderButton);
+      return () => existing.removeEventListener('load', renderButton);
+    }
+
+    const script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.defer = true;
+    script.onload = renderButton;
+    document.head.appendChild(script);
+  }, [token, googleClientId]);
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    setPassStatus('');
+    setPassError('');
+    if (newPassword.trim().length < 6) {
+      setPassError('La contraseña debe tener al menos 6 caracteres.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPassError('Las contraseñas no coinciden.');
+      return;
+    }
+    setPassSaving(true);
+    try {
+      const res = await fetch('/api/auth', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ action: 'change_password', newPassword: newPassword.trim() }),
+      });
+      const data = await safeJson(res);
+      if (!res.ok) {
+        setPassError(data?.error || 'No se pudo cambiar la contraseña.');
+        return;
+      }
+      setPassStatus('Contraseña actualizada correctamente en Neon DB.');
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch {
+      setPassError('Error de conexión al guardar la nueva contraseña.');
+    } finally {
+      setPassSaving(false);
+    }
+  };
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -270,14 +389,28 @@ export function AdminPage() {
               <span>Volver al sitio</span>
             </Link>
             {token && (
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                <span>Salir</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowChangePass((v) => !v);
+                    setPassError('');
+                    setPassStatus('');
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-4 py-2 text-xs font-bold text-brand-ocean hover:bg-sky-100"
+                >
+                  <KeyRound className="h-3.5 w-3.5" />
+                  <span>Cambiar clave</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-200"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span>Salir</span>
+                </button>
+              </>
             )}
           </div>
         </div>
@@ -328,10 +461,23 @@ export function AdminPage() {
               Ingresar al panel
             </h2>
             <p className="mt-1 text-sm text-slate-600">
-              Ingresá la contraseña de administrador para crear presupuestos o subir obras.
+              Ingresá con tu cuenta de Google autorizada o con tu contraseña de administrador.
             </p>
 
-            <form onSubmit={handleLogin} className="mt-6 space-y-4">
+            {googleClientId && (
+              <div className="mt-5">
+                <div ref={googleBtnRef} className="flex justify-center" />
+                <div className="my-5 flex items-center gap-3">
+                  <div className="h-px flex-1 bg-slate-200" />
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    o con contraseña
+                  </span>
+                  <div className="h-px flex-1 bg-slate-200" />
+                </div>
+              </div>
+            )}
+
+            <form onSubmit={handleLogin} className="mt-5 space-y-4">
               <div>
                 <label
                   htmlFor="admin-pass"
@@ -364,9 +510,74 @@ export function AdminPage() {
                 {authLoading ? 'Verificando...' : 'Ingresar'}
               </button>
             </form>
+
+            <div className="mt-4 text-center">
+              <button
+                type="button"
+                onClick={() => setShowForgotHelp((v) => !v)}
+                className="text-xs font-semibold text-brand-ocean hover:underline"
+              >
+                ¿Olvidaste tu contraseña?
+              </button>
+              {showForgotHelp && (
+                <div className="mt-3 rounded-xl border border-sky-100 bg-sky-50/70 p-3 text-left text-xs leading-relaxed text-slate-600">
+                  {googleClientId
+                    ? 'Podés entrar directo con el botón de Google de arriba usando tu correo autorizado y cambiar la contraseña desde "Cambiar clave".'
+                    : 'Podés iniciar sesión con tu cuenta de Google (una vez cargado GOOGLE_CLIENT_ID en Vercel) o restablecer ADMIN_PASSWORD desde Vercel → Settings → Environment Variables.'}
+                </div>
+              )}
+            </div>
           </div>
         ) : (
           <>
+            {showChangePass && (
+              <form
+                onSubmit={handleChangePassword}
+                className="mb-6 rounded-2xl border border-sky-200 bg-white p-5 shadow-sm"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-display text-base font-extrabold text-brand-navy">
+                    Cambiar contraseña de administrador
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setShowChangePass(false)}
+                    className="text-xs font-bold text-slate-500 hover:text-slate-700"
+                  >
+                    Cerrar
+                  </button>
+                </div>
+                <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                  <input
+                    type="password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="Nueva contraseña (mín. 6)"
+                    className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-brand-ocean"
+                  />
+                  <input
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Repetir nueva contraseña"
+                    className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-brand-ocean"
+                  />
+                  <button
+                    type="submit"
+                    disabled={passSaving}
+                    className="rounded-xl bg-brand-navy px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-royal disabled:opacity-60"
+                  >
+                    {passSaving ? 'Guardando...' : 'Guardar nueva clave'}
+                  </button>
+                </div>
+                {passError && (
+                  <p className="mt-3 text-xs font-semibold text-rose-600">{passError}</p>
+                )}
+                {passStatus && (
+                  <p className="mt-3 text-xs font-semibold text-emerald-700">{passStatus}</p>
+                )}
+              </form>
+            )}
             <div className="mb-6 flex flex-wrap gap-2">
               <button
                 type="button"
