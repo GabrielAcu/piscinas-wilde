@@ -115,7 +115,12 @@ export function PresupuestoViewPage() {
     );
   }
 
-  const { subtotal, discount, total } = calcQuoteTotals(quote.items, quote.discount);
+  const { subtotal, discount, total } = calcQuoteTotals(
+    quote.items,
+    quote.discount,
+    quote.totalOverride
+  );
+  const isExecutive = quote.presentationMode === 'executive';
   const formattedDate = quote.createdAt
     ? new Date(quote.createdAt).toLocaleDateString('es-AR', {
         day: '2-digit',
@@ -235,67 +240,146 @@ export function PresupuestoViewPage() {
             </div>
           </div>
 
-          {/* Tabla de ítems */}
-          <div className="mt-8 overflow-hidden rounded-2xl border border-slate-200">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                <tr>
-                  <th className="px-4 py-3.5">Descripción</th>
-                  <th className="px-3 py-3.5 text-center">Cant.</th>
-                  <th className="hidden px-4 py-3.5 text-right sm:table-cell">Unitario</th>
-                  <th className="px-4 py-3.5 text-right">Subtotal</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {quote.items.map((item, idx) => {
-                  const rowTotal = (Number(item.qty) || 0) * (Number(item.unitPrice) || 0);
-                  return (
-                    <tr key={idx}>
-                      <td className="px-4 py-4">
-                        <div className="font-bold text-brand-navy">{item.name}</div>
-                        {item.detail && (
-                          <div className="mt-0.5 text-xs text-slate-500">{item.detail}</div>
-                        )}
-                      </td>
-                      <td className="px-3 py-4 text-center font-semibold text-slate-700">
-                        {item.qty}
-                      </td>
-                      <td className="hidden px-4 py-4 text-right text-slate-600 sm:table-cell">
-                        {formatMoney(item.unitPrice, quote.currency)}
-                      </td>
-                      <td className="px-4 py-4 text-right font-bold text-brand-navy">
-                        {formatMoney(rowTotal, quote.currency)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          {/* Introducción ejecutiva (si existe) */}
+          {quote.intro && (
+            <div className="mt-6 rounded-2xl border border-sky-100 bg-sky-50/50 p-5 text-sm leading-relaxed text-slate-700 whitespace-pre-line">
+              {quote.intro}
+            </div>
+          )}
 
-          {/* Totales */}
-          <div className="mt-6 flex flex-col items-end">
-            <div className="w-full max-w-xs space-y-2 rounded-2xl bg-brand-sand p-5">
-              <div className="flex justify-between text-sm text-slate-600">
-                <span>Subtotal</span>
-                <span className="font-semibold">{formatMoney(subtotal, quote.currency)}</span>
+          {/* Etapas ejecutivas (sin precios por ítem) o Tabla detallada clásica */}
+          {isExecutive ? (
+            <div className="mt-7 space-y-4">
+              <div className="text-xs font-extrabold uppercase tracking-widest text-brand-ocean">
+                Etapas de la obra
               </div>
-              {discount > 0 && (
-                <div className="flex justify-between text-sm font-semibold text-emerald-700">
-                  <span>Bonificación / Descuento</span>
-                  <span>- {formatMoney(discount, quote.currency)}</span>
+              {quote.items.map((item, idx) => {
+                const bullets = String(item.detail || '')
+                  .split(/\r?\n/)
+                  .map((l) => l.replace(/^[-•*]\s*/, '').trim())
+                  .filter(Boolean);
+                return (
+                  <div
+                    key={idx}
+                    className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-navy font-display text-sm font-extrabold text-sky-300">
+                        {idx + 1}
+                      </span>
+                      <h3 className="font-display text-base font-extrabold text-brand-navy">
+                        {item.name}
+                      </h3>
+                    </div>
+                    {bullets.length > 0 && (
+                      <ul className="mt-3.5 space-y-2 pl-1">
+                        {bullets.map((b, bIdx) => (
+                          <li
+                            key={bIdx}
+                            className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-700"
+                          >
+                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-ocean" />
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                );
+              })}
+
+              {/* Bloque destacado de INVERSIÓN TOTAL */}
+              <div className="mt-6 rounded-3xl bg-water-gradient p-6 text-white shadow-water sm:p-8">
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-widest text-sky-300">
+                      Inversión total
+                    </div>
+                    {discount > 0 && (
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-sky-100/85">
+                        <span className="line-through">
+                          {formatMoney(subtotal, quote.currency)}
+                        </span>
+                        <span className="rounded-full bg-emerald-400/20 px-2.5 py-0.5 font-bold text-emerald-200">
+                          Bonificación: - {formatMoney(discount, quote.currency)}
+                        </span>
+                      </div>
+                    )}
+                    <p className="mt-1.5 text-xs text-sky-100/80">
+                      Incluye planificación, ejecución integral y puesta en funcionamiento según el
+                      alcance detallado.
+                    </p>
+                  </div>
+                  <div className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+                    {formatMoney(total, quote.currency)}
+                  </div>
                 </div>
-              )}
-              <div className="flex items-baseline justify-between border-t border-slate-200 pt-3">
-                <span className="font-display text-sm font-extrabold uppercase text-brand-navy">
-                  Total
-                </span>
-                <span className="font-display text-2xl font-extrabold text-brand-navy">
-                  {formatMoney(total, quote.currency)}
-                </span>
               </div>
             </div>
-          </div>
+          ) : (
+            <>
+              <div className="mt-8 overflow-hidden rounded-2xl border border-slate-200">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <tr>
+                      <th className="px-4 py-3.5">Descripción</th>
+                      <th className="px-3 py-3.5 text-center">Cant.</th>
+                      <th className="hidden px-4 py-3.5 text-right sm:table-cell">Unitario</th>
+                      <th className="px-4 py-3.5 text-right">Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {quote.items.map((item, idx) => {
+                      const rowTotal = (Number(item.qty) || 0) * (Number(item.unitPrice) || 0);
+                      return (
+                        <tr key={idx}>
+                          <td className="px-4 py-4">
+                            <div className="font-bold text-brand-navy">{item.name}</div>
+                            {item.detail && (
+                              <div className="mt-0.5 text-xs text-slate-500">{item.detail}</div>
+                            )}
+                          </td>
+                          <td className="px-3 py-4 text-center font-semibold text-slate-700">
+                            {item.qty}
+                          </td>
+                          <td className="hidden px-4 py-4 text-right text-slate-600 sm:table-cell">
+                            {formatMoney(item.unitPrice, quote.currency)}
+                          </td>
+                          <td className="px-4 py-4 text-right font-bold text-brand-navy">
+                            {formatMoney(rowTotal, quote.currency)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Totales */}
+              <div className="mt-6 flex flex-col items-end">
+                <div className="w-full max-w-xs space-y-2 rounded-2xl bg-brand-sand p-5">
+                  <div className="flex justify-between text-sm text-slate-600">
+                    <span>Subtotal</span>
+                    <span className="font-semibold">{formatMoney(subtotal, quote.currency)}</span>
+                  </div>
+                  {discount > 0 && (
+                    <div className="flex justify-between text-sm font-semibold text-emerald-700">
+                      <span>Bonificación / Descuento</span>
+                      <span>- {formatMoney(discount, quote.currency)}</span>
+                    </div>
+                  )}
+                  <div className="flex items-baseline justify-between border-t border-slate-200 pt-3">
+                    <span className="font-display text-sm font-extrabold uppercase text-brand-navy">
+                      Total
+                    </span>
+                    <span className="font-display text-2xl font-extrabold text-brand-navy">
+                      {formatMoney(total, quote.currency)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
 
           {/* Condiciones y notas */}
           <div className="mt-8 grid gap-5 sm:grid-cols-2">
@@ -317,7 +401,9 @@ export function PresupuestoViewPage() {
                   <ShieldCheck className="h-4 w-4" />
                   <span>Alcance y garantía</span>
                 </div>
-                <p className="mt-2 text-sm leading-relaxed text-slate-700">{quote.notes}</p>
+                <p className="mt-2 text-sm leading-relaxed text-slate-700 whitespace-pre-line">
+                  {quote.notes}
+                </p>
               </div>
             )}
           </div>

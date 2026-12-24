@@ -7,7 +7,12 @@ export function downloadQuotePdf(quote) {
   const pageW = 210;
   const margin = 15;
   const contentW = pageW - margin * 2;
-  const { subtotal, discount, total } = calcQuoteTotals(quote.items || [], quote.discount);
+  const { subtotal, discount, total } = calcQuoteTotals(
+    quote.items || [],
+    quote.discount,
+    quote.totalOverride
+  );
+  const isExecutive = quote.presentationMode === 'executive';
 
   const createdDate = quote.createdAt
     ? new Date(quote.createdAt).toLocaleDateString('es-AR', {
@@ -119,116 +124,237 @@ export function downloadQuotePdf(quote) {
 
   y += infoBoxH + 8;
 
-  // Cabecera de tabla
-  const drawTableHeader = (topY) => {
-    doc.setFillColor(241, 245, 249);
-    doc.rect(margin, topY, contentW, 8.5, 'F');
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8);
-    doc.setTextColor(71, 85, 105);
-    doc.text('DESCRIPCION', margin + 4, topY + 5.7);
-    doc.text('CANT.', margin + 114, topY + 5.7, { align: 'center' });
-    doc.text('UNITARIO', margin + 146, topY + 5.7, { align: 'right' });
-    doc.text('SUBTOTAL', pageW - margin - 4, topY + 5.7, { align: 'right' });
-  };
-
-  drawTableHeader(y);
-  y += 11;
-
-  // Filas de items
-  const items = Array.isArray(quote.items) ? quote.items : [];
-  items.forEach((item) => {
-    const nameLines = doc.splitTextToSize(String(item.name || 'Item'), 96);
-    const detailLines = item.detail
-      ? doc.splitTextToSize(String(item.detail), 96)
-      : [];
-    const rowH = Math.max(11, nameLines.length * 4.6 + detailLines.length * 4 + 4.5);
-
-    if (y + rowH > 265) {
+  // Introducción ejecutiva (si existe)
+  if (quote.intro) {
+    const introLines = doc.splitTextToSize(String(quote.intro), contentW - 8);
+    const introH = 8 + introLines.length * 4.4;
+    if (y + introH > 270) {
       doc.addPage();
       y = 18;
-      drawTableHeader(y);
-      y += 11;
+    }
+    doc.setFillColor(240, 249, 255);
+    doc.setDrawColor(186, 230, 253);
+    doc.roundedRect(margin, y, contentW, introH, 2.5, 2.5, 'FD');
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(30, 41, 59);
+    doc.text(introLines, margin + 4, y + 6);
+    y += introH + 6;
+  }
+
+  const items = Array.isArray(quote.items) ? quote.items : [];
+
+  if (isExecutive) {
+    // MODO PROPUESTA EJECUTIVA POR ETAPAS (sin precios individuales por ítem)
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(2, 132, 199);
+    doc.text('ETAPAS DE LA OBRA', margin, y + 3);
+    y += 7;
+
+    items.forEach((item, idx) => {
+      const bullets = String(item.detail || '')
+        .split(/\r?\n/)
+        .map((l) => l.replace(/^[-•*]\s*/, '').trim())
+        .filter(Boolean);
+
+      const wrappedBullets = bullets.map((b) => doc.splitTextToSize(`•  ${b}`, contentW - 14));
+      const bulletsLinesCount = wrappedBullets.reduce((acc, lines) => acc + lines.length, 0);
+      const boxH = 11 + bulletsLinesCount * 4.3 + (bullets.length > 0 ? 3 : 0);
+
+      if (y + boxH > 268) {
+        doc.addPage();
+        y = 18;
+      }
+
+      doc.setFillColor(255, 255, 255);
+      doc.setDrawColor(226, 232, 240);
+      doc.setLineWidth(0.3);
+      doc.roundedRect(margin, y, contentW, boxH, 2.5, 2.5, 'FD');
+
+      // Número de etapa
+      doc.setFillColor(11, 36, 71);
+      doc.roundedRect(margin + 4, y + 3.2, 6.5, 6.5, 1.5, 1.5, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.setTextColor(255, 255, 255);
+      doc.text(String(idx + 1), margin + 7.25, y + 7.7, { align: 'center' });
+
+      // Título de etapa
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(11, 36, 71);
+      doc.text(String(item.name || `Etapa ${idx + 1}`), margin + 13, y + 7.8);
+
+      // Puntos de la etapa
+      let by = y + 13;
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.8);
+      doc.setTextColor(51, 65, 85);
+      wrappedBullets.forEach((lines) => {
+        doc.text(lines, margin + 8, by);
+        by += lines.length * 4.3;
+      });
+
+      y += boxH + 3.5;
+    });
+
+    y += 3;
+    if (y + 28 > 275) {
+      doc.addPage();
+      y = 20;
     }
 
-    const qty = Number(item.qty) || 0;
-    const unitPrice = Number(item.unitPrice) || 0;
-    const rowTotal = qty * unitPrice;
+    // Bloque destacado INVERSIÓN TOTAL
+    const invH = discount > 0 ? 25 : 20;
+    doc.setFillColor(11, 36, 71);
+    doc.roundedRect(margin, y, contentW, invH, 3, 3, 'F');
 
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9.5);
-    doc.setTextColor(11, 36, 71);
-    doc.text(nameLines, margin + 4, y + 3);
+    doc.setFontSize(8.5);
+    doc.setTextColor(125, 211, 252);
+    doc.text('INVERSION TOTAL', margin + 6, y + 7.5);
 
-    if (detailLines.length > 0) {
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8);
-      doc.setTextColor(100, 116, 139);
-      doc.text(detailLines, margin + 4, y + 3 + nameLines.length * 4.6);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.2);
+    doc.setTextColor(224, 242, 254);
+    if (discount > 0) {
+      doc.text(
+        `Lista: ${formatMoney(subtotal, quote.currency)}  ·  Bonificacion: - ${formatMoney(discount, quote.currency)}`,
+        margin + 6,
+        y + 13.5
+      );
+      doc.text(
+        'Incluye ejecucion integral y puesta en funcionamiento segun alcance detallado.',
+        margin + 6,
+        y + 19
+      );
+    } else {
+      doc.text(
+        'Incluye ejecucion integral y puesta en funcionamiento segun alcance detallado.',
+        margin + 6,
+        y + 14
+      );
     }
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(18);
+    doc.setTextColor(255, 255, 255);
+    doc.text(formatMoney(total, quote.currency), pageW - margin - 6, y + invH / 2 + 2.5, {
+      align: 'right',
+    });
+
+    y += invH + 7;
+  } else {
+    // MODO TABLA DETALLADA CLÁSICA
+    const drawTableHeader = (topY) => {
+      doc.setFillColor(241, 245, 249);
+      doc.rect(margin, topY, contentW, 8.5, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(71, 85, 105);
+      doc.text('DESCRIPCION', margin + 4, topY + 5.7);
+      doc.text('CANT.', margin + 114, topY + 5.7, { align: 'center' });
+      doc.text('UNITARIO', margin + 146, topY + 5.7, { align: 'right' });
+      doc.text('SUBTOTAL', pageW - margin - 4, topY + 5.7, { align: 'right' });
+    };
+
+    drawTableHeader(y);
+    y += 11;
+
+    items.forEach((item) => {
+      const nameLines = doc.splitTextToSize(String(item.name || 'Item'), 96);
+      const detailLines = item.detail
+        ? doc.splitTextToSize(String(item.detail), 96)
+        : [];
+      const rowH = Math.max(11, nameLines.length * 4.6 + detailLines.length * 4 + 4.5);
+
+      if (y + rowH > 265) {
+        doc.addPage();
+        y = 18;
+        drawTableHeader(y);
+        y += 11;
+      }
+
+      const qty = Number(item.qty) || 0;
+      const unitPrice = Number(item.unitPrice) || 0;
+      const rowTotal = qty * unitPrice;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.setTextColor(11, 36, 71);
+      doc.text(nameLines, margin + 4, y + 3);
+
+      if (detailLines.length > 0) {
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(100, 116, 139);
+        doc.text(detailLines, margin + 4, y + 3 + nameLines.length * 4.6);
+      }
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(51, 65, 85);
+      doc.text(String(qty), margin + 114, y + 3.5, { align: 'center' });
+      doc.text(formatMoney(unitPrice, quote.currency), margin + 146, y + 3.5, { align: 'right' });
+
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(11, 36, 71);
+      doc.text(formatMoney(rowTotal, quote.currency), pageW - margin - 4, y + 3.5, {
+        align: 'right',
+      });
+
+      y += rowH;
+      doc.setDrawColor(226, 232, 240);
+      doc.setLineWidth(0.25);
+      doc.line(margin, y - 1, pageW - margin, y - 1);
+    });
+
+    y += 5;
+    if (y + 32 > 275) {
+      doc.addPage();
+      y = 20;
+    }
+
+    // Caja Totales
+    const totalsW = 76;
+    const totalsX = pageW - margin - totalsW;
+    const totalsH = discount > 0 ? 29 : 22;
+
+    doc.setFillColor(248, 250, 252);
+    doc.setDrawColor(203, 213, 225);
+    doc.roundedRect(totalsX, y, totalsW, totalsH, 2.5, 2.5, 'FD');
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
-    doc.setTextColor(51, 65, 85);
-    doc.text(String(qty), margin + 114, y + 3.5, { align: 'center' });
-    doc.text(formatMoney(unitPrice, quote.currency), margin + 146, y + 3.5, { align: 'right' });
+    doc.setTextColor(71, 85, 105);
+    doc.text('Subtotal:', totalsX + 4, y + 6.5);
+    doc.text(formatMoney(subtotal, quote.currency), pageW - margin - 4, y + 6.5, {
+      align: 'right',
+    });
 
+    let totalLineY = y + 15.5;
+    if (discount > 0) {
+      doc.setTextColor(4, 120, 87);
+      doc.text('Descuento:', totalsX + 4, y + 12.5);
+      doc.text(`- ${formatMoney(discount, quote.currency)}`, pageW - margin - 4, y + 12.5, {
+        align: 'right',
+      });
+      totalLineY = y + 22.5;
+    }
+
+    doc.setFillColor(11, 36, 71);
+    doc.roundedRect(totalsX, totalLineY - 5.5, totalsW, 9.5, 2, 2, 'F');
     doc.setFont('helvetica', 'bold');
-    doc.setTextColor(11, 36, 71);
-    doc.text(formatMoney(rowTotal, quote.currency), pageW - margin - 4, y + 3.5, {
+    doc.setFontSize(10.5);
+    doc.setTextColor(255, 255, 255);
+    doc.text('TOTAL', totalsX + 4, totalLineY + 0.8);
+    doc.text(formatMoney(total, quote.currency), pageW - margin - 4, totalLineY + 0.8, {
       align: 'right',
     });
 
-    y += rowH;
-    doc.setDrawColor(226, 232, 240);
-    doc.setLineWidth(0.25);
-    doc.line(margin, y - 1, pageW - margin, y - 1);
-  });
-
-  y += 5;
-  if (y + 32 > 275) {
-    doc.addPage();
-    y = 20;
+    y += totalsH + 10;
   }
-
-  // Caja Totales
-  const totalsW = 76;
-  const totalsX = pageW - margin - totalsW;
-  const totalsH = discount > 0 ? 29 : 22;
-
-  doc.setFillColor(248, 250, 252);
-  doc.setDrawColor(203, 213, 225);
-  doc.roundedRect(totalsX, y, totalsW, totalsH, 2.5, 2.5, 'FD');
-
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9);
-  doc.setTextColor(71, 85, 105);
-  doc.text('Subtotal:', totalsX + 4, y + 6.5);
-  doc.text(formatMoney(subtotal, quote.currency), pageW - margin - 4, y + 6.5, {
-    align: 'right',
-  });
-
-  let totalLineY = y + 15.5;
-  if (discount > 0) {
-    doc.setTextColor(4, 120, 87);
-    doc.text('Descuento:', totalsX + 4, y + 12.5);
-    doc.text(`- ${formatMoney(discount, quote.currency)}`, pageW - margin - 4, y + 12.5, {
-      align: 'right',
-    });
-    totalLineY = y + 22.5;
-  }
-
-  doc.setFillColor(11, 36, 71);
-  doc.roundedRect(totalsX, totalLineY - 5.5, totalsW, 9.5, 2, 2, 'F');
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10.5);
-  doc.setTextColor(255, 255, 255);
-  doc.text('TOTAL', totalsX + 4, totalLineY + 0.8);
-  doc.text(formatMoney(total, quote.currency), pageW - margin - 4, totalLineY + 0.8, {
-    align: 'right',
-  });
-
-  y += totalsH + 10;
 
   // Forma de pago y notas
   const drawNoteBlock = (heading, text) => {

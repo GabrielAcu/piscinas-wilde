@@ -34,6 +34,11 @@ export function QuoteBuilder({ token, dbConfigured }) {
   const [clientPhone, setClientPhone] = useState('');
   const [clientLocation, setClientLocation] = useState('');
   const [projectTitle, setProjectTitle] = useState(QUOTE_TEMPLATES[0].projectTitle);
+  const [presentationMode, setPresentationMode] = useState(
+    QUOTE_TEMPLATES[0].presentationMode || 'executive'
+  );
+  const [intro, setIntro] = useState(QUOTE_TEMPLATES[0].intro || '');
+  const [totalOverride, setTotalOverride] = useState(QUOTE_TEMPLATES[0].totalOverride || 0);
   const [currency, setCurrency] = useState('ARS');
   const [validDays, setValidDays] = useState(15);
   const [estimatedTime, setEstimatedTime] = useState(QUOTE_TEMPLATES[0].estimatedTime);
@@ -49,7 +54,15 @@ export function QuoteBuilder({ token, dbConfigured }) {
   const [errorMsg, setErrorMsg] = useState('');
   const [history, setHistory] = useState([]);
 
-  const totals = useMemo(() => calcQuoteTotals(items, discount), [items, discount]);
+  const totals = useMemo(
+    () =>
+      calcQuoteTotals(
+        items,
+        discount,
+        presentationMode === 'executive' ? totalOverride : 0
+      ),
+    [items, discount, presentationMode, totalOverride]
+  );
 
   const currentQuoteObj = useMemo(
     () => ({
@@ -59,6 +72,9 @@ export function QuoteBuilder({ token, dbConfigured }) {
       clientPhone: clientPhone.trim(),
       clientLocation: clientLocation.trim(),
       projectTitle: projectTitle.trim() || 'Presupuesto de piscina',
+      presentationMode,
+      intro: intro.trim(),
+      totalOverride: presentationMode === 'executive' ? Number(totalOverride) || 0 : 0,
       currency,
       validDays: Number(validDays) || 15,
       estimatedTime: estimatedTime.trim(),
@@ -78,6 +94,9 @@ export function QuoteBuilder({ token, dbConfigured }) {
       clientPhone,
       clientLocation,
       projectTitle,
+      presentationMode,
+      intro,
+      totalOverride,
       currency,
       validDays,
       estimatedTime,
@@ -135,6 +154,9 @@ export function QuoteBuilder({ token, dbConfigured }) {
 
   const applyTemplate = (tpl) => {
     setProjectTitle(tpl.projectTitle);
+    setPresentationMode(tpl.presentationMode || 'itemized');
+    setIntro(tpl.intro || '');
+    setTotalOverride(Number(tpl.totalOverride) || 0);
     setEstimatedTime(tpl.estimatedTime);
     setPaymentTerms(tpl.paymentTerms);
     setNotes(tpl.notes);
@@ -175,6 +197,15 @@ export function QuoteBuilder({ token, dbConfigured }) {
       const origin = window.location.origin;
 
       if (dbConfigured && token) {
+        const itemsForDb = [
+          ...currentQuoteObj.items,
+          {
+            __meta: true,
+            presentationMode: currentQuoteObj.presentationMode,
+            intro: currentQuoteObj.intro,
+            totalOverride: currentQuoteObj.totalOverride,
+          },
+        ];
         const res = await fetch('/api/quotes', {
           method: 'POST',
           headers: {
@@ -183,6 +214,7 @@ export function QuoteBuilder({ token, dbConfigured }) {
           },
           body: JSON.stringify({
             ...currentQuoteObj,
+            items: itemsForDb,
             total: totals.total,
           }),
         });
@@ -252,6 +284,9 @@ export function QuoteBuilder({ token, dbConfigured }) {
     setClientPhone(entry.clientPhone || '');
     setClientLocation(entry.clientLocation || '');
     setProjectTitle(entry.projectTitle || '');
+    setPresentationMode(entry.presentationMode || 'itemized');
+    setIntro(entry.intro || '');
+    setTotalOverride(Number(entry.totalOverride) || 0);
     setCurrency(entry.currency || 'ARS');
     setValidDays(entry.validDays || 15);
     setEstimatedTime(entry.estimatedTime || '');
@@ -413,11 +448,99 @@ export function QuoteBuilder({ token, dbConfigured }) {
             </div>
           </div>
 
-          {/* Ítems */}
+          {/* Selector de enfoque: Propuesta Ejecutiva por Etapas vs Tabla Detallada */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sky-200 bg-sky-50/60 p-3.5">
+            <div>
+              <div className="text-xs font-extrabold uppercase tracking-wider text-brand-navy">
+                Formato de presentación al cliente
+              </div>
+              <p className="text-[11px] text-slate-600">
+                {presentationMode === 'executive'
+                  ? 'Muestra etapas claras de la obra + 1 sola INVERSIÓN TOTAL (sin precios por ítem).'
+                  : 'Muestra tabla clásica con cantidad y precio individual por cada ítem.'}
+              </p>
+            </div>
+            <div className="flex rounded-full bg-white p-1 shadow-sm border border-slate-200">
+              <button
+                type="button"
+                onClick={() => {
+                  if (presentationMode !== 'executive') {
+                    if (!totalOverride && totals.subtotal > 0) setTotalOverride(totals.subtotal);
+                    setPresentationMode('executive');
+                    setShareUrl('');
+                  }
+                }}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                  presentationMode === 'executive'
+                    ? 'bg-brand-navy text-white'
+                    : 'text-slate-600 hover:text-brand-navy'
+                }`}
+              >
+                Por etapas (Inversión total)
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPresentationMode('itemized');
+                  setShareUrl('');
+                }}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                  presentationMode === 'itemized'
+                    ? 'bg-brand-navy text-white'
+                    : 'text-slate-600 hover:text-brand-navy'
+                }`}
+              >
+                Tabla por ítem
+              </button>
+            </div>
+          </div>
+
+          {presentationMode === 'executive' && (
+            <div className="grid gap-4 sm:grid-cols-12">
+              <div className="sm:col-span-8">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Introducción / Propuesta de valor (aparece arriba de las etapas)
+                </label>
+                <textarea
+                  rows={3}
+                  value={intro}
+                  onChange={(e) => {
+                    setIntro(e.target.value);
+                    setShareUrl('');
+                  }}
+                  placeholder="Explicá brevemente qué solución y tranquilidad va a recibir el cliente..."
+                  className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-brand-ocean"
+                />
+              </div>
+              <div className="sm:col-span-4">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-brand-ocean">
+                  Inversión total ({currency}) *
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={totalOverride}
+                  onChange={(e) => {
+                    setTotalOverride(Number(e.target.value) || 0);
+                    setShareUrl('');
+                  }}
+                  placeholder="Ej: 8203000"
+                  className="mt-1.5 w-full rounded-xl border-2 border-brand-ocean bg-sky-50/40 px-3.5 py-3 text-lg font-extrabold text-brand-navy outline-none focus:ring-2 focus:ring-sky-200"
+                />
+                <p className="mt-1 text-[11px] text-slate-500">
+                  Precio único visible al cliente (se resta el descuento si cargás uno).
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Ítems o Etapas */}
           <div>
             <div className="flex items-center justify-between">
               <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-brand-navy">
-                Detalle de ítems y precios
+                {presentationMode === 'executive'
+                  ? 'Etapas de la obra (1 punto por línea en el detalle)'
+                  : 'Detalle de ítems y precios'}
               </h3>
               <button
                 type="button"
@@ -425,13 +548,51 @@ export function QuoteBuilder({ token, dbConfigured }) {
                 className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-3 py-1.5 text-xs font-bold text-brand-ocean hover:bg-sky-100"
               >
                 <Plus className="h-3.5 w-3.5" />
-                <span>Agregar ítem</span>
+                <span>{presentationMode === 'executive' ? 'Agregar etapa' : 'Agregar ítem'}</span>
               </button>
             </div>
 
             <div className="mt-3 space-y-3">
               {items.map((item, idx) => {
                 const lineTotal = (Number(item.qty) || 0) * (Number(item.unitPrice) || 0);
+                if (presentationMode === 'executive') {
+                  return (
+                    <div
+                      key={idx}
+                      className="rounded-2xl border border-slate-200 bg-brand-sand p-4"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand-navy text-xs font-extrabold text-sky-300">
+                          {idx + 1}
+                        </span>
+                        <input
+                          type="text"
+                          value={item.name}
+                          onChange={(e) => updateItem(idx, 'name', e.target.value)}
+                          placeholder="Nombre de la etapa (ej: Renovación del sistema hidráulico)"
+                          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold outline-none focus:border-brand-ocean"
+                        />
+                        {items.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeItem(idx)}
+                            aria-label="Quitar etapa"
+                            className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                      <textarea
+                        rows={4}
+                        value={item.detail}
+                        onChange={(e) => updateItem(idx, 'detail', e.target.value)}
+                        placeholder="Escribí un trabajo o alcance por línea..."
+                        className="mt-2.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs leading-relaxed text-slate-700 outline-none focus:border-brand-ocean"
+                      />
+                    </div>
+                  );
+                }
                 return (
                   <div
                     key={idx}
@@ -667,7 +828,7 @@ export function QuoteBuilder({ token, dbConfigured }) {
             ) : (
               <div className="mt-3 space-y-2.5">
                 {history.slice(0, 8).map((entry) => {
-                  const t = calcQuoteTotals(entry.items, entry.discount);
+                  const t = calcQuoteTotals(entry.items, entry.discount, entry.totalOverride);
                   const url = entry.slug
                     ? `${window.location.origin}/presupuesto/${entry.slug}`
                     : entry.shareUrl || `${window.location.origin}/presupuesto?d=${encodeQuotePayload(entry)}`;

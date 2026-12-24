@@ -1,5 +1,132 @@
 export const QUOTE_TEMPLATES = [
   {
+    id: 'renovacion-integral-ejecutiva',
+    label: '★ Renovación Integral (Por Etapas)',
+    presentationMode: 'executive',
+    projectTitle: 'Presupuesto de renovación integral de piscina (6 × 3 m)',
+    intro:
+      'Proponemos realizar una renovación integral del sistema hidráulico y una puesta en valor general de la piscina, contemplando la actualización de sus instalaciones, la incorporación de nuevos equipos y la recuperación de sus superficies interiores.\n\nEl objetivo es entregar una piscina completamente renovada, con un sistema de circulación y filtrado eficiente, instalaciones confiables y terminaciones preparadas para disfrutarla durante muchas temporadas.',
+    estimatedTime:
+      '12 jornadas de trabajo (sujeto a condiciones de intervención y tiempos técnicos de secado y curado)',
+    paymentTerms:
+      '50% al inicio de obra · 30% durante el avance de los trabajos · 20% contra finalización y puesta en funcionamiento',
+    notes:
+      'El presupuesto contempla materiales, equipamiento, mano de obra y gastos previstos para la ejecución integral de los trabajos.\nTrabajamos para que cada proyecto no sea solamente una reparación, sino una mejora real en calidad, funcionamiento y durabilidad.',
+    totalOverride: 8203000,
+    items: [
+      {
+        name: 'Renovación del sistema hidráulico',
+        detail: [
+          'Demolición localizada de los sectores necesarios para acceder a las instalaciones existentes.',
+          'Retiro y renovación completa de las cañerías hidráulicas.',
+          'Instalación de nuevas conexiones, derivaciones y válvulas de distribución.',
+          'Incorporación de nuevos puntos de aspiración, retorno y circulación.',
+          'Instalación de skimmer, toma de fondo, toma para barrefondo y retornos de agua.',
+          'Instalación de bomba y sistema de filtrado.',
+          'Pruebas de funcionamiento y estanqueidad de las nuevas instalaciones.',
+        ].join('\n'),
+        qty: 1,
+        unitPrice: 0,
+      },
+      {
+        name: 'Sistema de iluminación',
+        detail: [
+          'Instalación de nuevas luminarias LED para piscina.',
+          'Incorporación de transformador y conexiones eléctricas correspondientes.',
+          'Verificación del funcionamiento del sistema de iluminación.',
+        ].join('\n'),
+        qty: 1,
+        unitPrice: 0,
+      },
+      {
+        name: 'Reconstrucción y recuperación de superficies',
+        detail: [
+          'Cierre de zanjas y reconstrucción de los sectores intervenidos.',
+          'Reparación y preparación de las superficies interiores.',
+          'Corrección de imperfecciones y acondicionamiento del vaso para su tratamiento.',
+        ].join('\n'),
+        qty: 1,
+        unitPrice: 0,
+      },
+      {
+        name: 'Impermeabilización y terminación',
+        detail: [
+          'Aplicación de revestimiento impermeabilizante apto para piscinas en toda la superficie interior.',
+          'Preparación de las superficies para recibir el acabado final.',
+          'Aplicación de pintura especial para piscinas.',
+        ].join('\n'),
+        qty: 1,
+        unitPrice: 0,
+      },
+      {
+        name: 'Puesta en funcionamiento',
+        detail: [
+          'Verificación de las conexiones hidráulicas.',
+          'Comprobación del funcionamiento de bomba y filtro.',
+          'Control de retornos, aspiración y circulación.',
+          'Prueba del sistema de iluminación.',
+          'Entrega de la piscina con sus instalaciones renovadas y en funcionamiento.',
+        ].join('\n'),
+        qty: 1,
+        unitPrice: 0,
+      },
+    ],
+  },
+  {
+    id: 'mano-de-obra-ejecutiva',
+    label: 'Solo Mano de Obra (Por Etapas)',
+    presentationMode: 'executive',
+    projectTitle: 'Propuesta de mano de obra — Renovación integral de piscina (6 × 3 m)',
+    intro:
+      'Proponemos ejecutar la renovación integral de las instalaciones hidráulicas, iluminación, impermeabilización y terminación de la piscina con mano de obra especializada y control técnico en cada etapa.',
+    estimatedTime:
+      '12 jornadas de trabajo (sujeto a condiciones de intervención y tiempos técnicos de secado y curado)',
+    paymentTerms:
+      '50% al inicio de obra · 30% durante el avance de los trabajos · 20% contra finalización y puesta en funcionamiento',
+    notes:
+      'El presupuesto contempla exclusivamente mano de obra especializada, dirección de tareas y pruebas técnicas. Los materiales, accesorios y equipos serán provistos por el cliente según listado técnico entregado al confirmar.\nTrabajamos para que cada proyecto no sea solamente una reparación, sino una mejora real en calidad, funcionamiento y durabilidad.',
+    totalOverride: 5400000,
+    items: [
+      {
+        name: 'Instalación hidráulica completa',
+        detail: [
+          'Demolición localizada y zanjeo para el tendido de nuevas cañerías.',
+          'Colocación y sellado de skimmer, retornos, toma de fondo y toma de barrefondo.',
+          'Armado de colector, montaje de bomba y filtro, y prueba de estanqueidad.',
+        ].join('\n'),
+        qty: 1,
+        unitPrice: 0,
+      },
+      {
+        name: 'Instalación eléctrica e iluminación LED',
+        detail: [
+          'Calado y montaje de luminarias LED subacuáticas.',
+          'Tendido eléctrico, armado de tablero de comando y verificación completa.',
+        ].join('\n'),
+        qty: 1,
+        unitPrice: 0,
+      },
+      {
+        name: 'Recuperación, impermeabilización y pintura',
+        detail: [
+          'Cierre de zanjas, reconstrucción de sectores intervenidos y recolocación de bordes.',
+          'Rasqueteo profundo, acondicionamiento del vaso, impermeabilización y pintura final.',
+        ].join('\n'),
+        qty: 1,
+        unitPrice: 0,
+      },
+      {
+        name: 'Puesta en funcionamiento y entrega',
+        detail: [
+          'Verificación de circulación, filtrado e iluminación.',
+          'Entrega de la piscina lista para disfrutar.',
+        ].join('\n'),
+        qty: 1,
+        unitPrice: 0,
+      },
+    ],
+  },
+  {
     id: 'rehabilitacion-pesada',
     label: 'Rehab. Integral (Skimmer + Tablero + Pintura)',
     projectTitle:
@@ -123,12 +250,16 @@ export function formatMoney(amount, currency = 'ARS') {
   return currency === 'USD' ? `US$ ${formatted}` : `$ ${formatted}`;
 }
 
-export function calcQuoteTotals(items = [], discount = 0) {
-  const subtotal = items.reduce((sum, item) => {
-    const qty = Number(item.qty) || 0;
-    const price = Number(item.unitPrice) || 0;
-    return sum + qty * price;
-  }, 0);
+export function calcQuoteTotals(items = [], discount = 0, totalOverride = 0) {
+  const override = Number(totalOverride) || 0;
+  const subtotal =
+    override > 0
+      ? override
+      : items.reduce((sum, item) => {
+          const qty = Number(item.qty) || 0;
+          const price = Number(item.unitPrice) || 0;
+          return sum + qty * price;
+        }, 0);
   const disc = Math.max(0, Number(discount) || 0);
   const total = Math.max(0, subtotal - disc);
   return { subtotal, discount: disc, total };
@@ -161,6 +292,9 @@ export function decodeQuotePayload(token) {
 }
 
 export function normalizeQuoteFromDb(row) {
+  const rawItems = Array.isArray(row.items_json) ? row.items_json : [];
+  const metaItem = rawItems.find((it) => it && it.__meta === true);
+  const cleanItems = rawItems.filter((it) => !it || !it.__meta);
   return {
     id: row.id,
     slug: row.slug,
@@ -170,27 +304,30 @@ export function normalizeQuoteFromDb(row) {
     clientPhone: row.client_phone || '',
     clientLocation: row.client_location || '',
     projectTitle: row.project_title,
+    presentationMode: metaItem?.presentationMode || 'itemized',
+    intro: metaItem?.intro || '',
+    totalOverride: Number(metaItem?.totalOverride) || 0,
     currency: row.currency || 'ARS',
     validDays: row.valid_days || 15,
     estimatedTime: row.estimated_time || '',
     paymentTerms: row.payment_terms || '',
     notes: row.notes || '',
     discount: Number(row.discount) || 0,
-    items: Array.isArray(row.items_json) ? row.items_json : [],
+    items: cleanItems,
   };
 }
 
 export function buildQuoteWhatsAppUrl(quote, shareUrl) {
-  const { total } = calcQuoteTotals(quote.items, quote.discount);
+  const { total } = calcQuoteTotals(quote.items, quote.discount, quote.totalOverride);
   const lines = [
-    `Hola ${quote.clientName || ''}! Te enviamos el presupuesto de *Piscinas Wilde* (${quote.quoteNumber}):`,
+    `Hola ${quote.clientName || ''}! Te enviamos la propuesta de *Piscinas Wilde* (${quote.quoteNumber}):`,
     `• Proyecto: ${quote.projectTitle}`,
     quote.clientLocation ? `• Zona: ${quote.clientLocation}` : null,
-    `• Total estimado: *${formatMoney(total, quote.currency)}*`,
+    `• Inversión total: *${formatMoney(total, quote.currency)}*`,
     quote.estimatedTime ? `• Plazo estimado: ${quote.estimatedTime}` : null,
     `• Validez: ${quote.validDays || 15} días`,
     '',
-    `Podés ver el detalle completo y descargarlo en PDF acá:`,
+    `Podés ver las etapas completas y descargarlo en PDF acá:`,
     shareUrl,
   ].filter((x) => x !== null);
 
