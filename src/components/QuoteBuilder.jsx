@@ -49,6 +49,7 @@ export function QuoteBuilder({ token, dbConfigured }) {
   const [items, setItems] = useState(QUOTE_TEMPLATES[0].items);
 
   const [saving, setSaving] = useState(false);
+  const [uploadingIdx, setUploadingIdx] = useState(null);
   const [shareUrl, setShareUrl] = useState('');
   const [copied, setCopied] = useState(false);
   const [feedback, setFeedback] = useState('');
@@ -184,6 +185,51 @@ export function QuoteBuilder({ token, dbConfigured }) {
     if (items.length <= 1) return;
     setItems((prev) => prev.filter((_, i) => i !== idx));
     setShareUrl('');
+  };
+
+  const handleStageMediaUpload = async (idx, selectedFile) => {
+    if (!selectedFile) return;
+    setErrorMsg('');
+    setFeedback('');
+    setUploadingIdx(idx);
+    try {
+      const sigRes = await fetch('/api/upload-signature', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const sig = await sigRes.json().catch(() => null);
+      if (!sigRes.ok || !sig?.configured) {
+        setErrorMsg(
+          'Cloudinary no está configurado en Vercel (o tu sesión venció). Podés elegir una foto del desplegable o pegar un enlace.'
+        );
+        return;
+      }
+
+      const isVideo = selectedFile.type.startsWith('video/');
+      const formData = new FormData();
+      formData.append('file', selectedFile);
+      formData.append('api_key', sig.apiKey);
+      formData.append('timestamp', String(sig.timestamp));
+      formData.append('signature', sig.signature);
+      formData.append('folder', sig.folder);
+
+      const uploadRes = await fetch(
+        `https://api.cloudinary.com/v1_1/${sig.cloudName}/${isVideo ? 'video' : 'image'}/upload`,
+        { method: 'POST', body: formData }
+      );
+      const uploaded = await uploadRes.json();
+      if (!uploadRes.ok || !uploaded?.secure_url) {
+        throw new Error(uploaded?.error?.message || 'Error al subir a Cloudinary');
+      }
+
+      updateItem(idx, 'mediaUrl', uploaded.secure_url);
+      updateItem(idx, 'mediaType', isVideo ? 'video' : 'image');
+      setFeedback(`Archivo subido correctamente para la etapa ${idx + 1}.`);
+    } catch (err) {
+      setErrorMsg(err?.message || 'No se pudo subir el archivo.');
+    } finally {
+      setUploadingIdx(null);
+    }
   };
 
   const handleSaveAndBuildLink = async () => {
@@ -593,49 +639,84 @@ export function QuoteBuilder({ token, dbConfigured }) {
                         placeholder="Escribí un trabajo o alcance por línea..."
                         className="mt-2.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs leading-relaxed text-slate-700 outline-none focus:border-brand-ocean"
                       />
-                      <div className="mt-2.5 grid gap-2 sm:grid-cols-12 sm:items-center">
-                        <div className="sm:col-span-5">
-                          <select
-                            value={
-                              STAGE_MEDIA_PRESETS.some((p) => p.url === (item.mediaUrl || ''))
-                                ? item.mediaUrl || ''
-                                : '__custom__'
-                            }
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              if (val === '__custom__') return;
-                              const preset = STAGE_MEDIA_PRESETS.find((p) => p.url === val);
-                              updateItem(idx, 'mediaUrl', val);
-                              updateItem(idx, 'mediaType', preset?.mediaType || 'image');
-                            }}
-                            className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:border-brand-ocean"
-                          >
-                            {STAGE_MEDIA_PRESETS.map((p) => (
-                              <option key={p.label} value={p.url}>
-                                📷 {p.label}
-                              </option>
-                            ))}
-                            {!STAGE_MEDIA_PRESETS.some((p) => p.url === (item.mediaUrl || '')) && (
-                              <option value="__custom__">🔗 Enlace personalizado</option>
+                      <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center">
+                        {item.mediaUrl && (
+                          <div className="h-12 w-16 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-slate-900">
+                            {item.mediaType === 'video' || /\.(mp4|webm|mov)(\?|$)/i.test(item.mediaUrl) ? (
+                              <video
+                                src={item.mediaUrl}
+                                muted
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <img
+                                src={item.mediaUrl}
+                                alt=""
+                                className="h-full w-full object-cover"
+                              />
                             )}
-                          </select>
-                        </div>
-                        <div className="sm:col-span-7">
-                          <input
-                            type="text"
-                            value={item.mediaUrl || ''}
-                            onChange={(e) => {
-                              const url = e.target.value;
-                              updateItem(idx, 'mediaUrl', url);
-                              if (/\.(mp4|webm|mov)(\?|$)/i.test(url)) {
-                                updateItem(idx, 'mediaType', 'video');
-                              } else {
-                                updateItem(idx, 'mediaType', 'image');
+                          </div>
+                        )}
+                        <div className="grid flex-1 gap-2 sm:grid-cols-12 sm:items-center">
+                          <div className="sm:col-span-5">
+                            <select
+                              value={
+                                STAGE_MEDIA_PRESETS.some((p) => p.url === (item.mediaUrl || ''))
+                                  ? item.mediaUrl || ''
+                                  : '__custom__'
                               }
-                            }}
-                            placeholder="URL foto o video para la versión WhatsApp (no sale en PDF)"
-                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600 outline-none focus:border-brand-ocean"
-                          />
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                if (val === '__custom__') return;
+                                const preset = STAGE_MEDIA_PRESETS.find((p) => p.url === val);
+                                updateItem(idx, 'mediaUrl', val);
+                                updateItem(idx, 'mediaType', preset?.mediaType || 'image');
+                              }}
+                              className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:border-brand-ocean"
+                            >
+                              {STAGE_MEDIA_PRESETS.map((p) => (
+                                <option key={p.label} value={p.url}>
+                                  📷 {p.label}
+                                </option>
+                              ))}
+                              {!STAGE_MEDIA_PRESETS.some((p) => p.url === (item.mediaUrl || '')) && (
+                                <option value="__custom__">🔗 Foto / video propio</option>
+                              )}
+                            </select>
+                          </div>
+                          <div className="sm:col-span-4">
+                            <input
+                              type="text"
+                              value={item.mediaUrl || ''}
+                              onChange={(e) => {
+                                const url = e.target.value;
+                                updateItem(idx, 'mediaUrl', url);
+                                if (/\.(mp4|webm|mov)(\?|$)/i.test(url)) {
+                                  updateItem(idx, 'mediaType', 'video');
+                                } else {
+                                  updateItem(idx, 'mediaType', 'image');
+                                }
+                              }}
+                              placeholder="URL foto o video (solo web)"
+                              className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-600 outline-none focus:border-brand-ocean"
+                            />
+                          </div>
+                          <div className="sm:col-span-3">
+                            <label className="inline-flex w-full cursor-pointer items-center justify-center rounded-xl border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-xs font-bold text-brand-ocean hover:bg-sky-100">
+                              <span>{uploadingIdx === idx ? 'Subiendo...' : '⬆️ Subir foto'}</span>
+                              <input
+                                type="file"
+                                accept="image/*,video/*"
+                                disabled={uploadingIdx !== null}
+                                onChange={(e) => {
+                                  const f = e.target.files?.[0];
+                                  e.target.value = '';
+                                  if (f) handleStageMediaUpload(idx, f);
+                                }}
+                                className="hidden"
+                              />
+                            </label>
+                          </div>
                         </div>
                       </div>
                     </div>
