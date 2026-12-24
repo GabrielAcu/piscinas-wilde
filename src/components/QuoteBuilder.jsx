@@ -17,6 +17,7 @@ import {
   formatMoney,
   normalizeQuoteFromDb,
   QUOTE_TEMPLATES,
+  STAGE_MEDIA_PRESETS,
 } from '../utils/quoteUtils';
 
 const LOCAL_QUOTES_KEY = 'pw_local_quotes_v1';
@@ -84,6 +85,8 @@ export function QuoteBuilder({ token, dbConfigured }) {
       items: items.map((it) => ({
         name: String(it.name || '').trim(),
         detail: String(it.detail || '').trim(),
+        mediaUrl: String(it.mediaUrl || '').trim(),
+        mediaType: it.mediaType || 'image',
         qty: Number(it.qty) || 1,
         unitPrice: Number(it.unitPrice) || 0,
       })),
@@ -590,6 +593,51 @@ export function QuoteBuilder({ token, dbConfigured }) {
                         placeholder="Escribí un trabajo o alcance por línea..."
                         className="mt-2.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs leading-relaxed text-slate-700 outline-none focus:border-brand-ocean"
                       />
+                      <div className="mt-2.5 grid gap-2 sm:grid-cols-12 sm:items-center">
+                        <div className="sm:col-span-5">
+                          <select
+                            value={
+                              STAGE_MEDIA_PRESETS.some((p) => p.url === (item.mediaUrl || ''))
+                                ? item.mediaUrl || ''
+                                : '__custom__'
+                            }
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              if (val === '__custom__') return;
+                              const preset = STAGE_MEDIA_PRESETS.find((p) => p.url === val);
+                              updateItem(idx, 'mediaUrl', val);
+                              updateItem(idx, 'mediaType', preset?.mediaType || 'image');
+                            }}
+                            className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 outline-none focus:border-brand-ocean"
+                          >
+                            {STAGE_MEDIA_PRESETS.map((p) => (
+                              <option key={p.label} value={p.url}>
+                                📷 {p.label}
+                              </option>
+                            ))}
+                            {!STAGE_MEDIA_PRESETS.some((p) => p.url === (item.mediaUrl || '')) && (
+                              <option value="__custom__">🔗 Enlace personalizado</option>
+                            )}
+                          </select>
+                        </div>
+                        <div className="sm:col-span-7">
+                          <input
+                            type="text"
+                            value={item.mediaUrl || ''}
+                            onChange={(e) => {
+                              const url = e.target.value;
+                              updateItem(idx, 'mediaUrl', url);
+                              if (/\.(mp4|webm|mov)(\?|$)/i.test(url)) {
+                                updateItem(idx, 'mediaType', 'video');
+                              } else {
+                                updateItem(idx, 'mediaType', 'image');
+                              }
+                            }}
+                            placeholder="URL foto o video para la versión WhatsApp (no sale en PDF)"
+                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600 outline-none focus:border-brand-ocean"
+                          />
+                        </div>
+                      </div>
                     </div>
                   );
                 }

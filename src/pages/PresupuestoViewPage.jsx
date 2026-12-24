@@ -258,32 +258,61 @@ export function PresupuestoViewPage() {
                   .split(/\r?\n/)
                   .map((l) => l.replace(/^[-•*]\s*/, '').trim())
                   .filter(Boolean);
+                const mediaUrl = String(item.mediaUrl || '').trim();
+                const isVideo =
+                  item.mediaType === 'video' || /\.(mp4|webm|mov)(\?|$)/i.test(mediaUrl);
+
                 return (
                   <div
                     key={idx}
-                    className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                    className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
                   >
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-navy font-display text-sm font-extrabold text-sky-300">
-                        {idx + 1}
-                      </span>
-                      <h3 className="font-display text-base font-extrabold text-brand-navy">
-                        {item.name}
-                      </h3>
+                    <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+                      {mediaUrl && (
+                        <div className="w-full shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-sm sm:w-44 print:hidden">
+                          {isVideo ? (
+                            <video
+                              src={mediaUrl}
+                              controls
+                              playsInline
+                              muted
+                              className="h-44 w-full object-cover sm:h-36"
+                            />
+                          ) : (
+                            <img
+                              src={mediaUrl}
+                              alt={item.name}
+                              loading="lazy"
+                              className="h-44 w-full object-cover sm:h-36"
+                            />
+                          )}
+                        </div>
+                      )}
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-3">
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-navy font-display text-sm font-extrabold text-sky-300">
+                            {idx + 1}
+                          </span>
+                          <h3 className="font-display text-base font-extrabold text-brand-navy">
+                            {item.name}
+                          </h3>
+                        </div>
+                        {bullets.length > 0 && (
+                          <ul className="mt-3.5 space-y-2 pl-1">
+                            {bullets.map((b, bIdx) => (
+                              <li
+                                key={bIdx}
+                                className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-700"
+                              >
+                                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-ocean" />
+                                <span>{b}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
                     </div>
-                    {bullets.length > 0 && (
-                      <ul className="mt-3.5 space-y-2 pl-1">
-                        {bullets.map((b, bIdx) => (
-                          <li
-                            key={bIdx}
-                            className="flex items-start gap-2.5 text-sm leading-relaxed text-slate-700"
-                          >
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-ocean" />
-                            <span>{b}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
                   </div>
                 );
               })}

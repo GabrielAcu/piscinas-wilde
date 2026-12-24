@@ -35,3 +35,60 @@
     print-color-adjust: exact !important;
   }
 }
+
+/* Modo oscuro cómodo para el panel de administración (/admin) */
+.pw-admin-dark {
+  background-color: #090e1a !important;
+  color: #e2e8f0 !important;
+}
+.pw-admin-dark header {
+  background-color: #0f172a !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+}
+.pw-admin-dark .bg-white {
+  background-color: #111c32 !important;
+}
+.pw-admin-dark .bg-brand-sand {
+  background-color: #0c1426 !important;
+}
+.pw-admin-dark .bg-slate-100,
+.pw-admin-dark .bg-slate-50 {
+  background-color: #1a2844 !important;
+}
+.pw-admin-dark .bg-sky-50,
+.pw-admin-dark .bg-sky-50\/60,
+.pw-admin-dark .bg-sky-50\/40,
+.pw-admin-dark .bg-sky-50\/70 {
+  background-color: rgba(56, 189, 248, 0.1) !important;
+}
+.pw-admin-dark .border-slate-200,
+.pw-admin-dark .border-slate-300,
+.pw-admin-dark .border-sky-200,
+.pw-admin-dark .border-sky-100 {
+  border-color: rgba(148, 163, 184, 0.22) !important;
+}
+.pw-admin-dark .text-brand-navy {
+  color: #f1f5f9 !important;
+}
+.pw-admin-dark .text-slate-700,
+.pw-admin-dark .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+.pw-admin-dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+.pw-admin-dark input,
+.pw-admin-dark select,
+.pw-admin-dark textarea {
+  background-color: #09101f !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(148, 163, 184, 0.26) !important;
+}
+.pw-admin-dark input::placeholder,
+.pw-admin-dark textarea::placeholder {
+  color: #64748b !important;
+}
+.pw-admin-dark .bg-white.text-brand-navy {
+  background-color: #e0f2fe !important;
+  color: #071730 !important;
+}

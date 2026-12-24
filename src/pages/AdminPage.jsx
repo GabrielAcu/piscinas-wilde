@@ -11,7 +11,9 @@ import {
   KeyRound,
   Lock,
   LogOut,
+  Moon,
   Plus,
+  Sun,
   Trash2,
 } from 'lucide-react';
 import { BrandLogo } from '../components/BrandLogo';
@@ -33,6 +35,7 @@ async function safeJson(res) {
 
 export function AdminPage() {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || '');
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('pw_admin_dark') !== 'false');
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
@@ -365,8 +368,16 @@ export function AdminPage() {
     }
   };
 
+  const toggleDarkMode = () => {
+    setDarkMode((prev) => {
+      const next = !prev;
+      localStorage.setItem('pw_admin_dark', String(next));
+      return next;
+    });
+  };
+
   return (
-    <div className="min-h-screen bg-brand-sand">
+    <div className={`min-h-screen bg-brand-sand ${darkMode ? 'pw-admin-dark' : ''}`}>
       <SeoHead
         title="Panel de Obras y Presupuestos | Piscinas Wilde"
         description="Administración interna de presupuestos, fotos y videos de Piscinas Wilde."
@@ -377,10 +388,19 @@ export function AdminPage() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
           <Link to="/" className="inline-flex items-center gap-3">
-            <BrandLogo size={38} />
+            <BrandLogo size={38} light={darkMode} />
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={toggleDarkMode}
+              title={darkMode ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+            >
+              {darkMode ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5" />}
+              <span>{darkMode ? 'Claro' : 'Oscuro'}</span>
+            </button>
             <Link
               to="/"
               className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
