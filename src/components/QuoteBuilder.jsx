@@ -41,11 +41,11 @@ export function QuoteBuilder({ token, dbConfigured }) {
   const [intro, setIntro] = useState(QUOTE_TEMPLATES[0].intro || '');
   const [totalOverride, setTotalOverride] = useState(QUOTE_TEMPLATES[0].totalOverride || 0);
   const [currency, setCurrency] = useState('ARS');
-  const [validDays, setValidDays] = useState(15);
+  const [validDays, setValidDays] = useState(QUOTE_TEMPLATES[0].validDays || 15);
   const [estimatedTime, setEstimatedTime] = useState(QUOTE_TEMPLATES[0].estimatedTime);
   const [paymentTerms, setPaymentTerms] = useState(QUOTE_TEMPLATES[0].paymentTerms);
   const [notes, setNotes] = useState(QUOTE_TEMPLATES[0].notes);
-  const [discount, setDiscount] = useState(0);
+  const [discount, setDiscount] = useState(QUOTE_TEMPLATES[0].discount || 0);
   const [items, setItems] = useState(QUOTE_TEMPLATES[0].items);
 
   const [saving, setSaving] = useState(false);
@@ -161,6 +161,8 @@ export function QuoteBuilder({ token, dbConfigured }) {
     setPresentationMode(tpl.presentationMode || 'itemized');
     setIntro(tpl.intro || '');
     setTotalOverride(Number(tpl.totalOverride) || 0);
+    setDiscount(Number(tpl.discount) || 0);
+    setValidDays(Number(tpl.validDays) || 15);
     setEstimatedTime(tpl.estimatedTime);
     setPaymentTerms(tpl.paymentTerms);
     setNotes(tpl.notes);

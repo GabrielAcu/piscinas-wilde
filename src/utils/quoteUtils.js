@@ -16,18 +16,20 @@ export const STAGE_MEDIA_PRESETS = [
 export const QUOTE_TEMPLATES = [
   {
     id: 'renovacion-integral-ejecutiva',
-    label: '★ Renovación Integral (Por Etapas)',
+    label: '★ Llave en Mano — Todo Incluido',
     presentationMode: 'executive',
-    projectTitle: 'Presupuesto de renovación integral de piscina (6 × 3 m)',
+    projectTitle: 'Propuesta LLAVE EN MANO (Todo Incluido) — Renovación integral de piscina (6 × 3 m)',
     intro:
-      'Proponemos realizar una renovación integral del sistema hidráulico y una puesta en valor general de la piscina, contemplando la actualización de sus instalaciones, la incorporación de nuevos equipos y la recuperación de sus superficies interiores.\n\nEl objetivo es entregar una piscina completamente renovada, con un sistema de circulación y filtrado eficiente, instalaciones confiables y terminaciones preparadas para disfrutarla durante muchas temporadas.',
+      'MODALIDAD LLAVE EN MANO: nos hacemos cargo de absolutamente todo — materiales, equipos, cañerías, instalación eléctrica, reposición de losetas atérmicas, impermeabilización, pintura y mano de obra especializada. Vos no tenés que ocuparte de comprar ni coordinar nada.\n\nEl objetivo es entregarte una piscina completamente renovada, con un sistema de circulación y filtrado eficiente, instalaciones confiables y terminaciones preparadas para disfrutarla durante muchas temporadas.',
     estimatedTime:
       '12 jornadas de trabajo (sujeto a condiciones de intervención y tiempos técnicos de secado y curado)',
+    validDays: 7,
     paymentTerms:
-      '50% al inicio de obra · 30% durante el avance de los trabajos · 20% contra finalización y puesta en funcionamiento',
+      'BENEFICIO ESPECIAL FIESTAS: Reservando con 10% de seña congelás el precio con bonificación incluida · 40% al inicio de obra · 30% durante el avance · 20% contra finalización y puesta en funcionamiento',
     notes:
-      'El presupuesto contempla materiales, equipamiento, mano de obra y gastos previstos para la ejecución integral de los trabajos.\nTrabajamos para que cada proyecto no sea solamente una reparación, sino una mejora real en calidad, funcionamiento y durabilidad.',
-    totalOverride: 8203000,
+      'PROMOCIÓN FIESTAS: $750.000 bonificados + congelamiento total de precio dejando el 10% de seña dentro de la validez del presupuesto.\nModalidad LLAVE EN MANO: contempla absolutamente todos los materiales, equipamiento, mano de obra y gastos previstos para la ejecución integral.\nTrabajamos para que cada proyecto no sea solamente una reparación, sino una mejora real en calidad, funcionamiento y durabilidad.',
+    totalOverride: 8953000,
+    discount: 750000,
     items: [
       {
         name: 'Renovación del sistema hidráulico',
@@ -101,16 +103,18 @@ export const QUOTE_TEMPLATES = [
     id: 'mano-de-obra-ejecutiva',
     label: 'Solo Mano de Obra (Por Etapas)',
     presentationMode: 'executive',
-    projectTitle: 'Propuesta de mano de obra — Renovación integral de piscina (6 × 3 m)',
+    projectTitle: 'Propuesta SOLO MANO DE OBRA — Renovación integral de piscina (6 × 3 m)',
     intro:
-      'Proponemos ejecutar la renovación integral de las instalaciones hidráulicas, iluminación, impermeabilización y terminación de la piscina con mano de obra especializada y control técnico en cada etapa.',
+      'MODALIDAD SOLO MANO DE OBRA: ejecutamos todas las etapas hidráulicas, eléctricas, de impermeabilización y pintura con mano de obra especializada y control técnico. Los materiales y equipos son provistos por el cliente según listado técnico que entregamos al confirmar.',
     estimatedTime:
       '12 jornadas de trabajo (sujeto a condiciones de intervención y tiempos técnicos de secado y curado)',
+    validDays: 7,
     paymentTerms:
-      '50% al inicio de obra · 30% durante el avance de los trabajos · 20% contra finalización y puesta en funcionamiento',
+      'BENEFICIO ESPECIAL FIESTAS: Reservando con 10% de seña congelás el precio con bonificación incluida · 40% al inicio de obra · 30% durante el avance · 20% contra finalización y puesta en funcionamiento',
     notes:
-      'El presupuesto contempla exclusivamente mano de obra especializada, dirección de tareas y pruebas técnicas. Los materiales, accesorios y equipos serán provistos por el cliente según listado técnico entregado al confirmar.\nTrabajamos para que cada proyecto no sea solamente una reparación, sino una mejora real en calidad, funcionamiento y durabilidad.',
-    totalOverride: 5400000,
+      'PROMOCIÓN FIESTAS: $500.000 bonificados + congelamiento total de precio dejando el 10% de seña dentro de la validez del presupuesto.\nModalidad SOLO MANO DE OBRA: contempla exclusivamente mano de obra especializada, dirección de tareas y pruebas técnicas.\nTrabajamos para que cada proyecto no sea solamente una reparación, sino una mejora real en calidad, funcionamiento y durabilidad.',
+    totalOverride: 5900000,
+    discount: 500000,
     items: [
       {
         name: 'Instalación hidráulica completa',
@@ -351,16 +355,16 @@ export function normalizeQuoteFromDb(row) {
 }
 
 export function buildQuoteWhatsAppUrl(quote, shareUrl) {
-  const { total } = calcQuoteTotals(quote.items, quote.discount, quote.totalOverride);
+  const { discount } = calcQuoteTotals(quote.items, quote.discount, quote.totalOverride);
   const lines = [
     `Hola ${quote.clientName || ''}! Te enviamos la propuesta de *Piscinas Wilde* (${quote.quoteNumber}):`,
-    `• Proyecto: ${quote.projectTitle}`,
+    `• ${quote.projectTitle}`,
     quote.clientLocation ? `• Zona: ${quote.clientLocation}` : null,
-    `• Inversión total: *${formatMoney(total, quote.currency)}*`,
     quote.estimatedTime ? `• Plazo estimado: ${quote.estimatedTime}` : null,
+    discount > 0 ? `• *Incluye bonificación especial Fiestas congelando precio con 10% de seña*` : null,
     `• Validez: ${quote.validDays || 15} días`,
     '',
-    `Podés ver las etapas completas y descargarlo en PDF acá:`,
+    `Abrí acá para ver las etapas con fotos, el alcance completo y la inversión:`,
     shareUrl,
   ].filter((x) => x !== null);
 
